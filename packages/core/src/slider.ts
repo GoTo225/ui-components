@@ -5,35 +5,15 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { setAttr, setLabel } from './aria.js';
 import { NeoControl } from './control.js';
 import { define } from './define.js';
-import { clamp, format, snap } from './format.js';
+import { clamp, digitsOf, format, snap } from './format.js';
 import { base, focusRing } from './styles.js';
 
-/**
- * Picks a number by dragging.
- *
- * @element neo-slider
- * @fires {Event} input - The value changes, also while dragging
- * @fires {Event} change - The user is done
- */
-export class NeoSlider extends NeoControl {
-  static override styles = [base, focusRing, css`
-    :host {
-      --thumb: 30px;
-      display: block;
-      min-width: 0;
-      border-radius: 14px;
-      color: var(--neo-ink);
-      font-size: 16px;
-      font-weight: 600;
-      line-height: 1.4;
-      cursor: pointer;
-      touch-action: pan-y;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+/** A groove with a thumb in it. */
+export const railStyles = css`
+    :host { --thumb: 30px; }
     @media (pointer: coarse) { :host { --thumb: 42px; } }
     .head { display: flex; justify-content: space-between; gap: 12px; }
-    .head b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .head b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
     .rail { position: relative; height: 44px; }
     .track {
       position: absolute;
@@ -41,9 +21,10 @@ export class NeoSlider extends NeoControl {
       overflow: hidden;
       border: 1px solid var(--neo-edge);
       border-radius: 8px;
+      background: var(--neo-slider-track, none);
       box-shadow: var(--neo-sunk-1);
     }
-    .fill { height: 100%; width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at)); background: var(--neo-accent); }
+    .fill { height: 100%; width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at)); background: var(--neo-accent); opacity: var(--neo-slider-fill, 1); }
     .thumb {
       position: absolute;
       top: calc(50% - var(--thumb) / 2);
@@ -60,11 +41,35 @@ export class NeoSlider extends NeoControl {
     .inactive .track { border-style: dashed; box-shadow: none; }
     .inactive .fill { background: var(--neo-edge); }
     .inactive .thumb { box-shadow: none; }
-    :host([aria-disabled=true]) { color: var(--neo-muted); cursor: not-allowed; }
     @media (forced-colors: active) {
       .fill { forced-color-adjust: none; background: Highlight; }
       .thumb { background: ButtonText; }
     }
+`;
+
+/**
+ * Picks a number by dragging.
+ *
+ * @element neo-slider
+ * @fires {Event} input - The value changes, also while dragging
+ * @fires {Event} change - The user is done
+ */
+export class NeoSlider extends NeoControl {
+  static override styles = [base, focusRing, railStyles, css`
+    :host {
+      display: block;
+      min-width: 0;
+      border-radius: 14px;
+      color: var(--neo-ink);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    :host([aria-disabled=true]) { color: var(--neo-muted); cursor: not-allowed; }
   `];
 
   /** Its name in form data. */
@@ -158,19 +163,21 @@ export class NeoSlider extends NeoControl {
   formResetCallback(): void { this.value = Number(this.getAttribute('value') ?? 0); }
   formStateRestoreCallback(state: string | null): void { this.value = Number(state ?? 0); }
 
+  get #text(): string { return format(this, this.value, this.unit, digitsOf(this.step, this.min, this.value)); }
+
   protected override updated(): void {
     super.updated();
     setLabel(this, this.label);
     setAttr(this, 'aria-valuemin', String(this.min));
     setAttr(this, 'aria-valuemax', String(this.max));
     setAttr(this, 'aria-valuenow', String(clamp(this.value, this.min, this.max)));
-    setAttr(this, 'aria-valuetext', this.unit ? format(this, this.value, this.unit) : null);
+    setAttr(this, 'aria-valuetext', this.unit ? this.#text : null);
   }
 
   protected override render() {
     const at = this.max > this.min ? (clamp(this.value, this.min, this.max) - this.min) / (this.max - this.min) : 0;
     return html`
-      ${this.label ? html`<div class="head"><span>${this.label}</span><b>${format(this, this.value, this.unit)}</b></div>` : nothing}
+      ${this.label ? html`<div class="head"><span>${this.label}</span><b>${this.#text}</b></div>` : nothing}
       <div class=${classMap({ rail: true, held: this.held, inactive: this.inactive })} style=${styleMap({ '--at': String(at) })}>
         <div class="track"><div class="fill"></div></div>
         <div class="thumb"></div>

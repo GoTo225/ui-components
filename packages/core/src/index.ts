@@ -15,6 +15,11 @@ export { NeoNumber } from './number.js';
 export { NeoSelect } from './select.js';
 export { NeoCheckbox } from './checkbox.js';
 export { NeoRadioGroup } from './radio-group.js';
+export { NeoDatePicker } from './date-picker.js';
+export { NeoTimePicker } from './time-picker.js';
+export { NeoColorPicker } from './color-picker.js';
+export { NeoRange } from './range.js';
+export { NeoRating } from './rating.js';
 
 // Dashboard
 export { NeoWidget } from './widget.js';

@@ -9,7 +9,7 @@ A neomorphism component library. Every component is a web component; the React a
 | `packages/react` (`neo-react`) | React 18 and 19 |
 | `packages/angular` (`neo-angular`) | Angular 20 and newer, with forms support |
 | `storybook/react`, `storybook/angular` | All components to try out, with their properties, events and slots |
-| `examples/web` | The components without any framework: a test page, `dashboard.html`, `home.html` and `form.html` |
+| `examples/web` | The components without any framework: a test page, `dashboard.html`, `home.html`, `form.html` and `pickers.html` |
 
 ## Design rule
 

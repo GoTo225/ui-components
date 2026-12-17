@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 import './button.js';
 import { define } from './define.js';
 import { NeoDevice } from './device.js';
-import { clamp, format } from './format.js';
+import { clamp, digitsOf, format } from './format.js';
 import { stepper, stepperStyles } from './parts.js';
 import { base, card } from './styles.js';
 import { texts } from './texts.js';
@@ -45,7 +45,7 @@ export class NeoDispenser extends NeoDevice {
   @property({ type: Boolean, reflect: true }) busy = false;
 
   protected override render() {
-    const all = this.portion === undefined ? '' : format(this, this.amount * this.portion, this.unit);
+    const all = this.portion === undefined ? '' : format(this, this.amount * this.portion, this.unit, digitsOf(this.portion));
     return html`
       ${stepper({ text: format(this, this.amount), less: texts.less, more: texts.more, first: this.amount <= this.min, last: this.amount >= this.max, disabled: this.disabled, go: (by) => this.commitOnce('amount', clamp(this.amount + by, this.min, this.max)) })}
       <div class="unit">${[texts.portions, all].filter(Boolean).join(', ')}</div>

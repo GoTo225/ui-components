@@ -207,6 +207,63 @@ test('a fieldset turns everything in it off', async ({ page }) => {
   await expect(page.getByRole('spinbutton', { name: 'Radiators' })).toBeDisabled();
 });
 
+test('the number of a slider stands still while it changes', async ({ page }) => {
+  const seen = await page.evaluate(async () => {
+    const slider = Object.assign(document.createElement('neo-slider'), { label: 'Temperature', min: 16, max: 26, step: 0.5, unit: '°', value: 21 }) as HTMLElement & { value: number; updateComplete: Promise<unknown> };
+    document.querySelector('.fields')!.append(slider);
+    const all: { text: string; left: number }[] = [];
+    for (const value of [20, 20.5, 21, 21.5]) {
+      slider.value = value;
+      await slider.updateComplete;
+      const number = slider.shadowRoot!.querySelector('.head b')!;
+      all.push({ text: number.textContent!, left: Math.round(number.getBoundingClientRect().left) });
+    }
+    return all;
+  });
+  expect(seen.map((one) => one.text)).toEqual(['20.0°', '20.5°', '21.0°', '21.5°']);
+  expect(new Set(seen.map((one) => one.left)).size).toBe(1);
+});
+
+test('a button group turns into a drop while it is held, and chooses when let go', async ({ page }) => {
+  await page.evaluate(() => {
+    const group = Object.assign(document.createElement('neo-segmented'), { label: 'Alarm', value: 'home', options: ['off', 'home', 'away', { value: 'never', label: 'never', disabled: true }] });
+    document.querySelector('.fields')!.prepend(group);
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    for (const type of ['input', 'change']) group.addEventListener(type, () => seen.push(`${type} ${group.value}`));
+  });
+  const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  const group = page.locator('neo-segmented');
+  const radio = (name: string) => group.getByRole('radio', { name });
+  const middle = async (name: string) => { const box = (await radio(name).boundingBox())!; return [box.x + box.width / 2, box.y + box.height / 2] as const; };
+  await page.mouse.move(...await middle('home'));
+  await page.mouse.down();
+  await expect(group.locator('.held')).toBeVisible();
+  // Across "off" without switching anything off.
+  await page.mouse.move(...await middle('off'), { steps: 4 });
+  await expect(radio('off')).toHaveClass('now');
+  await page.mouse.move(...await middle('away'), { steps: 8 });
+  await page.mouse.move(...await middle('never'), { steps: 4 });
+  expect(await seen()).toEqual([]);
+  await expect(radio('home')).toBeChecked();
+  await page.mouse.up();
+  await expect(radio('away')).toBeChecked();
+  await expect(group.locator('.held')).toHaveCount(0);
+  expect(await seen()).toEqual(['input away', 'change away']);
+  // Scrolling the page takes the finger away: nothing happens.
+  await page.mouse.move(...await middle('off'));
+  await page.mouse.down();
+  await group.locator('.track').dispatchEvent('pointercancel');
+  await page.mouse.up();
+  await expect(radio('away')).toBeChecked();
+  // A short tap and the keys still work.
+  await radio('off').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(radio('home')).toBeChecked();
+  await expect(radio('home')).toBeFocused();
+  expect((await seen()).slice(2)).toEqual(['input off', 'change off', 'input home', 'change home']);
+});
+
 for (const theme of ['light', 'dark']) {
   test(`the form is accessible and fits a phone, ${theme}`, async ({ page }) => {
     if (theme === 'dark') await page.getByRole('switch', { name: 'Dark theme' }).click();

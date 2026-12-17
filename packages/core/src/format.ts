@@ -44,6 +44,9 @@ export function snap(value: number, min: number, max: number, step: number): num
   return Number(clamp(min + Math.round((value - min) / step) * step, min, Math.max(min, last)).toFixed(places));
 }
 
+/** As many decimals as the finest of these numbers, so that a number does not jump while it changes: 21.0, 21.5, 22.0. */
+export const digitsOf = (...values: number[]): number => Math.min(2, Math.max(...values.map(decimals)));
+
 function decimals(value: number): number {
   const [digits = '', exponent = '0'] = String(value).split('e');
   return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent));
