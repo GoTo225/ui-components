@@ -48,3 +48,9 @@ main.wide { max-width: 1280px; }
 .dimmers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+form.plain { padding: 0; box-shadow: none; }
+.fields { display: flex; flex-direction: column; gap: 24px; }
+.wide .fields h2 { margin: 0; }
+.wide .fields h2:not(:first-child) { margin-top: 12px; }
+.fields neo-checkbox { display: flex; }
+form.plain > .row { margin-top: 40px; }

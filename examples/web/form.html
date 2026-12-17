@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form elements</title>
+</head>
+<body>
+  <main class="wide">
+    <div class="bar">
+      <h1>Form elements</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </div>
+    <form id="form" class="plain">
+      <div class="columns">
+        <div class="fields">
+          <h2>Text</h2>
+          <neo-field name="room" label="Room name" placeholder="For example, Study" required fix="Enter a room name"></neo-field>
+          <neo-field name="mail" type="email" label="Alert email" hint="Only for alarms" value="mira@haus.example" autocomplete="email"></neo-field>
+          <neo-field name="host" label="Address" lead="https://" unit=".local" value="haus"></neo-field>
+          <neo-field name="price" label="Price" inputmode="decimal" unit="€ per kWh" value="0.31" pattern="[0-9]+([.,][0-9]+)?" fix="Enter a price such as 0.31"></neo-field>
+          <neo-field id="find" label="Search devices" label-style="hidden" type="search" icon="search" placeholder="Search devices" value="lamp" clearable></neo-field>
+        </div>
+        <div class="fields">
+          <h2>Labels</h2>
+          <neo-field name="owner" label="Owner" label-style="float" value="Mira Kern"></neo-field>
+          <neo-field name="phone" type="tel" label="Phone" label-style="float" placeholder="+49"></neo-field>
+          <neo-field name="street" label="Street" label-style="inset" value="Lindenweg 4"></neo-field>
+          <neo-select name="floor" label="Floor" label-style="float" options='["Cellar","Ground floor","Upstairs"]'></neo-select>
+          <h2>Password</h2>
+          <neo-password name="secret" label="New password" autocomplete="new-password" minlength="8" strength></neo-password>
+        </div>
+        <div class="fields">
+          <h2>Choices</h2>
+          <neo-select name="unit" label="Unit" value="c" options='[{"value":"c","label":"Celsius"},{"value":"f","label":"Fahrenheit"},{"value":"k","label":"Kelvin"},{"value":"r","label":"Rankine","disabled":true}]'></neo-select>
+          <neo-select name="hub" label="Hub" placeholder="Choose a hub" required options='["Hall","Cellar","Garage"]'></neo-select>
+          <neo-radio-group name="profile" label="Heating profile" required options='["Comfort","Eco","Away"]'></neo-radio-group>
+          <div>
+            <neo-checkbox id="all">All days</neo-checkbox>
+            <neo-checkbox class="day" name="days" value="week" checked>Weekdays</neo-checkbox>
+            <neo-checkbox class="day" name="days" value="end">Weekends</neo-checkbox>
+          </div>
+        </div>
+        <div class="fields">
+          <h2>More</h2>
+          <neo-number name="radiators" label="Radiators" value="4" min="1" max="12" unit="in this room"></neo-number>
+          <neo-textarea name="note" label="Note for the installer" maxlength="160" value="The meter is behind the coats."></neo-textarea>
+          <neo-checkbox name="terms" value="yes" required>I accept the terms</neo-checkbox>
+          <h2>Not available</h2>
+          <neo-field label="Serial number" value="AB-12-34" disabled></neo-field>
+          <neo-select label="Region" value="Europe" options='["Europe"]' disabled></neo-select>
+          <neo-field label="Device" value="Read only, can be copied" readonly></neo-field>
+        </div>
+      </div>
+      <div class="row">
+        <neo-button type="submit" variant="primary">Save</neo-button>
+        <neo-button type="reset">Reset</neo-button>
+        <output id="out">not sent</output>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="./form.ts"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  build: { rollupOptions: { input: ['index.html', 'dashboard.html', 'home.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'dashboard.html', 'home.html', 'form.html'] } },
 });

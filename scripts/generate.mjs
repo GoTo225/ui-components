@@ -10,6 +10,13 @@ const manifest = JSON.parse(readFileSync(new URL('core/custom-elements.json', ro
 const device = (...properties) => ({ properties, events: ['input', 'change'], detail: true });
 const MODELS = {
   'neo-switch': { properties: ['checked'], events: ['change'], form: true },
+  'neo-checkbox': { properties: ['checked'], events: ['change'], form: true },
+  'neo-field': { properties: ['value'], events: ['input'], form: true },
+  'neo-textarea': { properties: ['value'], events: ['input'], form: true },
+  'neo-password': { properties: ['value'], events: ['input'], form: true },
+  'neo-number': { properties: ['value'], events: ['input'], form: true },
+  'neo-select': { properties: ['value'], events: ['change'], form: true },
+  'neo-radio-group': { properties: ['value'], events: ['change'], form: true },
   'neo-slider': { properties: ['value'], events: ['input'], form: true },
   'neo-segmented': { properties: ['value'], events: ['change'], form: true },
   'neo-dimmer': { properties: ['value'], events: ['input'], form: true },
@@ -105,6 +112,8 @@ export const ${e.name} = createComponent({
 const TRANSFORMS = { boolean: 'booleanAttribute', number: 'numberAttribute', 'number | undefined': 'optionalNumber', 'boolean | undefined': 'optionalBoolean' };
 const transform = (prop) => TRANSFORMS[prop.type?.text];
 const checked = (element) => element.model?.form && element.props.some((prop) => prop.name === 'required');
+// What can make a value wrong, so that Angular has to look again.
+const RULES = ['required', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'type'];
 const typeOf = (element, prop) => `${element.name}Element['${prop.name}']`;
 
 function input(element, prop) {
@@ -112,7 +121,7 @@ function input(element, prop) {
   /** ${(prop.description ?? '').trim()} */
   @Input(${transform(prop) ? `{ transform: ${transform(prop)} }` : ''})
   get ${prop.name}(): ${typeOf(element, prop)} { return this.element.${prop.name}; }
-  set ${prop.name}(value: ${typeOf(element, prop)}) { this.element.${prop.name} = value;${checked(element) && prop.name === 'required' ? ' this.revalidate();' : ''} }
+  set ${prop.name}(value: ${typeOf(element, prop)}) { this.element.${prop.name} = value;${checked(element) && RULES.includes(prop.name) ? ' this.revalidate();' : ''} }
 `;
 }
 
@@ -133,7 +142,7 @@ function model(element) {
   const type = (name) => typeOf(element, { name });
   const first = m.properties[0];
   const kind = element.props.find((prop) => prop.name === first).type?.text;
-  const read = { boolean: '!!value', number: 'Number(value ?? 0)', string: "String(value ?? '')" }[kind];
+  const read = { boolean: '!!value', number: 'Number(value ?? 0)', 'number | undefined': 'optionalNumber(value)', string: "String(value ?? '')" }[kind];
   if (m.form && !read) throw new Error(`${element.tag}: no form value for ${kind}`);
   const emit = m.detail
     ? `    if (event.target !== this.element) return;
@@ -164,7 +173,7 @@ ${m.form ? `
   // Angular switches the browser's own form checks off, so "required" is checked here, as for a checkbox.
   private revalidate: () => void = () => {};
   validate(control: AbstractControl): ValidationErrors | null {
-    return this.element.required && control.value !== true ? { required: true } : null;
+    ${kind === 'boolean' ? 'return this.element.required && control.value !== true ? { required: true } : null;' : 'return problems(control, this.element);'}
   }
   registerOnValidatorChange(fn: () => void): void { this.revalidate = fn; }
 ` : ''}`;
@@ -182,6 +191,14 @@ ${SHARED}
 export function optionalNumber(value: unknown): number | undefined { return value == null ? undefined : numberAttribute(value); }
 /** @internal */
 export function optionalBoolean(value: unknown): boolean | undefined { return value == null ? undefined : booleanAttribute(value); }
+
+/** The rules the browser checks, under the names Angular uses for its own. */
+function problems(control: AbstractControl, element: { readonly validity: ValidityState; readonly validationMessage: string }): ValidationErrors | null {
+  const { validity } = element;
+  if (control.disabled || validity.valid) return null;
+  const names = { valueMissing: 'required', typeMismatch: 'type', patternMismatch: 'pattern', tooShort: 'minlength', tooLong: 'maxlength', rangeUnderflow: 'min', rangeOverflow: 'max', stepMismatch: 'step', badInput: 'number', customError: 'custom' } as const;
+  return Object.fromEntries(Object.entries(names).filter(([flag]) => validity[flag as keyof typeof names]).map(([, name]) => [name, name === 'required' || { message: element.validationMessage }]));
+}
 
 // Keeps bundlers from dropping the import that registers the elements.
 const registered = [${elements.map((e) => `${e.name}Element`).join(', ')}];

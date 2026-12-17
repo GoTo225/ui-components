@@ -71,3 +71,5 @@ export const layout: NeoPlace[] = [{ key: 'energy', span: 4 }, { key: 'cost', sp
 export const coverArt = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cpath fill='%235A3F86' d='M0 0h92v92H0z'/%3E%3Cpath fill='%23F0805A' d='M0 34h92v40H0z'/%3E%3Ccircle cx='46' cy='44' r='17' fill='%23FFD27A'/%3E%3Cpath fill='%2357306A' d='M0 58q24-14 46-4t46-2v22H0z'/%3E%3Cpath fill='%23B4566F' d='M0 70h92v22H0z'/%3E%3C/svg%3E";
 
 export const sources: NeoOption[] = [{ value: 'tv', label: 'Live TV' }, { value: 'hdmi1', label: 'Game console' }, { value: 'hdmi2', label: 'Streaming box' }];
+
+export const units: NeoOption[] = [{ value: 'c', label: 'Celsius' }, { value: 'f', label: 'Fahrenheit' }, { value: 'k', label: 'Kelvin' }, { value: 'r', label: 'Rankine', disabled: true }];
