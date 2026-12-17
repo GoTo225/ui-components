@@ -4,10 +4,8 @@ import './button.js';
 import { define } from './define.js';
 import { NeoDevice } from './device.js';
 import './icon.js';
-import './menu-item.js';
-import './menu.js';
-import type { NeoSelectDetail } from './menu.js';
-import { optionOf, type NeoOption } from './segmented.js';
+import { chooser, chooserStyles } from './parts.js';
+import type { NeoOption } from './segmented.js';
 import './slider.js';
 import type { NeoSlider } from './slider.js';
 import { base, card, innerFocus } from './styles.js';
@@ -24,7 +22,7 @@ import { texts } from './texts.js';
  * @fires {CustomEvent<void>} neo-next - The user wants the next one
  */
 export class NeoMedia extends NeoDevice {
-  static override styles = [base, card, innerFocus, css`
+  static override styles = [base, card, innerFocus, chooserStyles, css`
     .top { display: flex; align-items: center; gap: 18px; }
     .cover { display: grid; flex: none; place-items: center; width: 92px; height: 92px; overflow: hidden; border-radius: 20px; color: var(--neo-muted); box-shadow: var(--neo-raised-1); }
     .cover neo-icon { width: 32px; height: 32px; }
@@ -51,9 +49,7 @@ export class NeoMedia extends NeoDevice {
     .play:active { transform: scale(.95); transition-duration: var(--neo-press); }
     .play:disabled { transform: none; border: 1px dashed var(--neo-edge); background: none; box-shadow: none; color: var(--neo-muted); cursor: not-allowed; }
     .play neo-icon { width: 24px; height: 24px; }
-    neo-menu { display: block; margin-top: 6px; }
-    neo-menu neo-button { display: flex; }
-    .output { flex: 1; min-width: 0; overflow: hidden; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+    .chooser { margin-top: 6px; }
   `];
 
   /** What is playing. */
@@ -81,15 +77,7 @@ export class NeoMedia extends NeoDevice {
     this.dispatchEvent(new CustomEvent<void>(name, { bubbles: true, composed: true }));
   }
 
-  #choose(event: CustomEvent<NeoSelectDetail>): void {
-    event.stopPropagation();
-    if (event.detail.value !== this.output) this.commitOnce('output', event.detail.value);
-  }
-
   protected override render() {
-    const outputs = this.outputs.map(optionOf);
-    const output = outputs.find((one) => one.value === this.output);
-    const stop = (event: Event) => event.stopPropagation();
     return html`
       <div class="top">
         <div class="cover"><slot name="cover"><neo-icon name="speaker"></neo-icon></slot></div>
@@ -103,10 +91,7 @@ export class NeoMedia extends NeoDevice {
       <neo-slider label=${texts.volume} unit="%" .value=${this.volume} ?disabled=${this.disabled}
         @input=${(event: Event) => this.commit('volume', (event.target as NeoSlider).value, 'input', event)}
         @change=${(event: Event) => this.commit('volume', (event.target as NeoSlider).value, 'change', event)}></neo-slider>
-      ${outputs.length ? html`<neo-menu @neo-select=${this.#choose} @neo-open=${stop} @neo-close=${stop}>
-        <neo-button slot="trigger" aria-label=${`${texts.output} ${output?.label ?? ''}`} ?disabled=${this.disabled}><neo-icon name="speaker"></neo-icon><span class="output">${output?.label ?? texts.output}</span><neo-icon name="down"></neo-icon></neo-button>
-        ${outputs.map((one) => html`<neo-menu-item value=${one.value} ?disabled=${one.disabled}><neo-icon slot="icon" name=${one.value === this.output ? 'check' : 'speaker'}></neo-icon>${one.label}</neo-menu-item>`)}
-      </neo-menu>` : nothing}`;
+      ${this.outputs.length ? chooser({ label: texts.output, options: this.outputs, value: this.output, disabled: this.disabled, icon: 'speaker', pick: (value) => this.commitOnce('output', value) }) : nothing}`;
   }
 }
 

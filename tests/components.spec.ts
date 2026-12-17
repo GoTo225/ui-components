@@ -159,6 +159,139 @@ test.describe('smart home', () => {
   });
 });
 
+test.describe('appliances', () => {
+  test.beforeEach(({ page }) => page.goto('/home.html'));
+
+  test('a doorbell: answering talks, ignoring does not', async ({ page }) => {
+    const camera = page.locator('neo-camera');
+    await expect(camera.getByRole('alert')).toContainText('Someone is at the door');
+    await camera.getByRole('button', { name: 'Answer' }).click();
+    await expect(camera.getByText('Someone is at the door')).toHaveCount(0);
+    const talk = camera.getByRole('button', { name: 'Talk' });
+    await expect(talk).toHaveAttribute('aria-pressed', 'true');
+    // The button that was pressed is gone, so the focus must have gone somewhere useful.
+    await expect(camera.getByRole('button', { name: 'Pause' })).toBeFocused();
+    await talk.click();
+    await camera.evaluate((element) => { (element as HTMLElement & { ringing: boolean }).ringing = true; });
+    await camera.getByRole('button', { name: 'Ignore' }).click();
+    await expect(last(page)).toHaveText('Front door: ringing = false');
+    await expect(talk).toHaveAttribute('aria-pressed', 'false');
+    await camera.getByRole('button', { name: 'Pause' }).click();
+    await expect(camera.getByRole('status')).toHaveText('Paused');
+    await camera.getByRole('button', { name: 'Take a picture' }).click();
+    await expect(last(page)).toHaveText('Front door: picture saved');
+  });
+
+  test('a camera pauses and continues its video', async ({ page }) => {
+    await page.evaluate(() => {
+      const calls: string[] = [];
+      Object.assign(window, { calls });
+      const video = document.createElement('video');
+      video.pause = () => { calls.push('pause'); };
+      video.play = () => { calls.push('play'); return Promise.reject(new Error('no source')); };
+      document.querySelector('neo-camera')!.replaceChildren(video);
+    });
+    const camera = page.locator('neo-camera');
+    await camera.getByRole('button', { name: 'Pause' }).click();
+    await camera.getByRole('button', { name: 'Play' }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { calls: string[] }).calls)).toEqual(['pause', 'play']);
+  });
+
+  test('the floor plan switches lights by room', async ({ page }) => {
+    const plan = page.locator('neo-floor-plan');
+    await plan.getByRole('button', { name: 'Kitchen 21.0°' }).click();
+    await expect(last(page)).toHaveText('Floor plan: lit = living,hall,kitchen');
+    await plan.getByRole('button', { name: /^Living room/ }).press('Enter');
+    await expect(last(page)).toHaveText('Floor plan: lit = hall,kitchen');
+    await expect(plan.getByRole('button', { name: /Study.*Needs attention/ })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('a rule is chosen from glass menus', async ({ page }) => {
+    const rule = page.locator('neo-rule');
+    await rule.getByRole('button', { name: 'When The sun sets' }).click();
+    await page.getByRole('menuitem', { name: 'The front door opens' }).click();
+    await expect(last(page)).toHaveText('Evening: trigger = door');
+    await expect(rule.getByRole('button', { name: 'When The front door opens' })).toBeFocused();
+    await expect(rule.getByText('When the front door opens and someone is home')).toBeVisible();
+    await rule.getByRole('switch').click();
+    await expect(last(page)).toHaveText('Evening: active = false');
+  });
+
+  test('the robot: rooms, pause, dock, find', async ({ page }) => {
+    const robot = page.locator('neo-robot');
+    for (const name of ['Living room', 'Kitchen']) await robot.getByRole('button', { name }).click();
+    await expect(robot.getByText('Everywhere')).toBeVisible();
+    await robot.getByRole('button', { name: 'Pause' }).click();
+    await expect(robot.getByText('Paused')).toBeVisible();
+    await robot.getByRole('button', { name: 'Resume' }).click();
+    const dock = robot.getByRole('button', { name: 'Send to the dock' });
+    await dock.click();
+    await expect(last(page)).toHaveText('Robot vacuum: state = returning');
+    await expect(dock).toBeDisabled();
+    await robot.getByRole('button', { name: 'Play a sound' }).click();
+    await expect(last(page)).toHaveText('Robot vacuum: beep');
+  });
+
+  test('the washing machine tells the time left', async ({ page }) => {
+    const machine = page.locator('neo-cycle');
+    const progress = machine.getByRole('progressbar');
+    await expect(progress).toHaveAttribute('aria-valuetext', '38 minutes left');
+    await expect(machine.locator('[aria-current=step]')).toHaveText('Rinse');
+    await machine.getByRole('button', { name: 'Pause' }).click();
+    await expect(progress).toHaveAttribute('aria-valuetext', 'Paused, 38 minutes left');
+    await machine.evaluate((element) => { Object.assign(element, { state: 'ready', remaining: 98 }); });
+    await expect(machine.getByText('1:38')).toBeVisible();
+    await machine.getByRole('button', { name: 'Start' }).click();
+    await expect(last(page)).toHaveText('Washing machine: state = running');
+  });
+
+  test('charger and humidifier: set by dragging and by keys', async ({ page }) => {
+    const charger = page.locator('neo-charger');
+    await charger.getByRole('slider', { name: 'Stop at' }).press('End');
+    await expect(charger.getByRole('img')).toHaveAttribute('aria-label', '64% charged, Charging, Stop at 100%');
+    await charger.getByRole('switch').click();
+    await expect(last(page)).toHaveText('Car: night = false');
+    const tank = page.locator('neo-level').getByRole('slider');
+    await drag(page, tank, [.5, .9], [.5, .25]);
+    await expect(tank).toHaveAttribute('aria-valuenow', '60');
+    await expect(last(page)).toHaveText('Target humidity: target = 60');
+    await tank.press('Home');
+    await expect(tank).toHaveAttribute('aria-valuetext', '30%, 42% now');
+  });
+
+  test('oven, watering, feeder and network', async ({ page }) => {
+    const oven = page.locator('neo-cooker');
+    await oven.getByRole('button', { name: 'Warmer' }).click();
+    await expect(last(page)).toHaveText('Oven: temperature = 185');
+    await oven.getByRole('radio', { name: 'Grill' }).click();
+    await expect(last(page)).toHaveText('Oven: mode = grill');
+    await oven.getByRole('slider', { name: 'Timer' }).press('ArrowRight');
+    await expect(last(page)).toHaveText('Oven: timer = 40');
+    await oven.getByRole('button', { name: 'Start' }).click();
+    await expect(oven.getByRole('button', { name: 'Stop' })).toBeVisible();
+
+    const garden = page.locator('neo-watering');
+    await garden.getByRole('button', { name: 'Water Lawn' }).click();
+    await garden.getByRole('button', { name: 'Stop watering Roses' }).click();
+    await expect(last(page)).toHaveText('Garden: running = lawn');
+
+    const feeder = page.locator('neo-dispenser');
+    const less = feeder.getByRole('button', { name: 'Less' });
+    await less.click();
+    await expect(less).toBeDisabled();
+    await feeder.getByRole('button', { name: 'Feed now' }).click();
+    await expect(feeder.getByRole('button', { name: 'One moment' })).toBeDisabled();
+    await expect(feeder.getByText('Fed just now, 12 g.')).toBeVisible();
+
+    const network = page.locator('neo-network');
+    await network.getByRole('switch', { name: 'Guest network' }).click();
+    await expect(last(page)).toHaveText('Home network: guests = false');
+    await network.getByRole('button', { name: 'Restart' }).click();
+    await expect(network.getByRole('button', { name: 'Restarting' })).toBeDisabled();
+    await expect(network.getByText('Online')).toBeVisible();
+  });
+});
+
 test.describe('dashboard', () => {
   test.beforeEach(({ page }) => page.goto('/dashboard.html'));
 

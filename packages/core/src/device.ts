@@ -39,6 +39,12 @@ export abstract class NeoDevice extends LitElement {
     this.dispatchEvent(new CustomEvent<NeoChangeDetail>(type, { detail: { property, value }, bubbles: true, composed: type === 'input' }));
   }
 
+  /** Takes over the value of an inner slider, switch or choice. Use it for both its events. */
+  protected take(property: string & keyof this, event: Event): void {
+    const control = event.target as { checked?: boolean; value?: unknown };
+    this.commit(property, control.checked ?? control.value, event.type as 'input' | 'change', event);
+  }
+
   /** For controls that report once: input and change together, as native ones do. */
   protected commitOnce(property: string & keyof this, value: unknown, inner?: Event): void {
     this.commit(property, value, 'input', inner);

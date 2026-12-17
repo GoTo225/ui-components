@@ -31,6 +31,17 @@ export { NeoFan } from './fan.js';
 export { NeoLock } from './lock.js';
 export { NeoAlarm } from './alarm.js';
 export { NeoMedia } from './media.js';
+export { NeoCamera } from './camera.js';
+export { NeoFloorPlan, type NeoRoom } from './floor-plan.js';
+export { NeoRule } from './rule.js';
+export { NeoRobot } from './robot.js';
+export { NeoCycle } from './cycle.js';
+export { NeoCharger } from './charger.js';
+export { NeoLevel } from './level.js';
+export { NeoWatering, type NeoZone } from './watering.js';
+export { NeoCooker } from './cooker.js';
+export { NeoDispenser } from './dispenser.js';
+export { NeoNetwork } from './network.js';
 export type { NeoChangeDetail } from './device.js';
 
 // Language

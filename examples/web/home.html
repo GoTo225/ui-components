@@ -70,6 +70,50 @@
       </div>
     </div>
 
+    <h2>Floor plan</h2>
+    <neo-floor-plan label="Floor plan" lit='["living","hall"]' rooms='[
+      {"value":"living","label":"Living room","note":"21.5°","x":0,"y":0,"width":44,"height":60,"icons":["tv"]},
+      {"value":"kitchen","label":"Kitchen","note":"21.0°","x":44,"y":0,"width":32,"height":60,"icons":["coffee"]},
+      {"value":"study","label":"Study","note":"19.0°","x":76,"y":0,"width":24,"height":60,"alert":true},
+      {"value":"hall","label":"Hall","note":"19.5°","x":0,"y":60,"width":58,"height":40,"icons":["lock"]},
+      {"value":"bath","label":"Bathroom","note":"23.0°","x":58,"y":60,"width":42,"height":40,"icons":["drop"]}]'></neo-floor-plan>
+
+    <h2>Automation</h2>
+    <neo-rule label="Evening" active trigger="sunset" condition="home" action="evening" note="When the sun sets and someone is home: blinds down, lights 40 %."
+      triggers='[{"value":"sunset","label":"The sun sets"},{"value":"door","label":"The front door opens"},{"value":"seven","label":"It is 7:00"}]'
+      conditions='[{"value":"home","label":"Someone is home"},{"value":"away","label":"Nobody is home"},{"value":"always","label":"Always"}]'
+      actions='[{"value":"evening","label":"Blinds down, lights 40 %"},{"value":"hall","label":"Hall light on"},{"value":"tell","label":"Send me a message"}]'></neo-rule>
+
+    <div class="columns">
+      <div>
+        <h2>Doorbell</h2>
+        <neo-camera label="Front door" ringing note="Front door, updated just now">
+          <svg viewBox="0 0 1232 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#5A3F86" d="M0 0h1232v520H0z"/><path fill="#A55D70" d="M0 170h1232v260H0z"/><path fill="#F0805A" d="M0 250h1232v180H0z"/><circle cx="616" cy="236" r="84" fill="#FFD27A"/><path fill="#8E4A7E" d="M0 330L170 214l130 92 150-130 190 160 160-104 170 118 130-96 132 92v170H0z"/><path fill="#57306A" d="M0 380q160-70 330-22t330 4 300-20 272 16v60H0z"/><path fill="#B4566F" d="M0 400h1232v120H0z"/></svg>
+        </neo-camera>
+        <h2>Robot vacuum</h2>
+        <neo-robot label="Robot vacuum" state="cleaning" battery="76" rooms='["Living room","Kitchen","Hall","Study"]' selected='["Living room","Kitchen"]'></neo-robot>
+        <h2>Oven</h2>
+        <neo-cooker label="Oven" temperature="180" mode="fan" timer="35" modes='[{"value":"fan","label":"Fan"},{"value":"top","label":"Top"},{"value":"grill","label":"Grill"}]'></neo-cooker>
+      </div>
+      <div>
+        <h2>Washing machine</h2>
+        <neo-cycle label="Washing machine" state="running" remaining="38" progress="62" steps='["Wash","Rinse","Spin","Dry"]' step="1" step-progress="45"></neo-cycle>
+        <h2>Watering</h2>
+        <neo-watering label="Garden" running='["roses"]' note="Next run tomorrow at 06:00, unless it rains."
+          zones='[{"value":"lawn","label":"Lawn","minutes":10},{"value":"roses","label":"Roses","minutes":10,"done":6},{"value":"vegetables","label":"Vegetables","minutes":10}]'></neo-watering>
+        <h2>Network</h2>
+        <neo-network label="Home network" online guests note="12 devices"></neo-network>
+      </div>
+      <div>
+        <h2>Car charger</h2>
+        <neo-charger label="Car" level="64" limit="80" charging night note="Ready at 01:16"></neo-charger>
+        <h2>Humidifier</h2>
+        <neo-level label="Target humidity" heading="Humidify to" target="48" current="42" min="30" max="70" note="Tank lasts until Friday"></neo-level>
+        <h2>Pet feeder</h2>
+        <neo-dispenser label="Pet feeder" amount="2" portion="12" action="Feed now" note="Last fed at 07:15, 24 g."></neo-dispenser>
+      </div>
+    </div>
+
     <div class="columns">
       <div><h2>Curtain</h2><neo-cover label="Bedroom curtain" kind="curtain" closed="40"></neo-cover></div>
       <div><h2>Garage</h2><neo-cover label="Garage door" kind="door" closed="70"></neo-cover></div>

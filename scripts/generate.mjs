@@ -22,6 +22,17 @@ const MODELS = {
   'neo-lock': device('locked'),
   'neo-alarm': device('mode'),
   'neo-media': device('playing', 'volume', 'output'),
+  'neo-camera': device('paused', 'talking', 'ringing'),
+  'neo-floor-plan': device('lit'),
+  'neo-rule': device('trigger', 'condition', 'action', 'active'),
+  'neo-robot': device('state', 'selected'),
+  'neo-cycle': device('state'),
+  'neo-charger': device('limit', 'night'),
+  'neo-level': device('target'),
+  'neo-watering': device('running'),
+  'neo-cooker': device('temperature', 'mode', 'timer', 'running'),
+  'neo-dispenser': device('amount'),
+  'neo-network': device('guests'),
 };
 
 const elements = manifest.modules
@@ -51,7 +62,7 @@ const details = [...new Set(elements.flatMap((e) => e.events.map(detail)).filter
 
 // What an app needs besides the components, so that it can stay with one import.
 const SHARED = `export { addIcons, iconNames, setTexts } from 'neo-core';
-export type { NeoLightColor, NeoOption, NeoSeries, NeoShare, NeoTexts, NeoThermostatMode, NeoUptimeState } from 'neo-core';`;
+export type { NeoLightColor, NeoOption, NeoRoom, NeoSeries, NeoShare, NeoTexts, NeoThermostatMode, NeoUptimeState, NeoZone } from 'neo-core';`;
 
 function write(target, files) {
   const dir = new URL(`${target}/src/`, root);

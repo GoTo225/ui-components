@@ -29,6 +29,8 @@ const paths: Record<string, string> = {
   unlock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2',
   shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
   camera: 'M4 8h4l1.5-3h5L16 8h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4',
+  locate: 'M12 3v3M12 18v3M3 12h3M18 12h3M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
   bell: 'M6 17V11a6 6 0 0 1 12 0v6zM4 17h16M10 20.5h4',
   motion: 'M13 5h.01M9 21l2-6 3 2v4M11 15l1-6-4 2-1 3M12 9l3 3h3',
   smoke: 'M4 5h16v5H4zM8 14v2M12 14v5M16 14v2',
