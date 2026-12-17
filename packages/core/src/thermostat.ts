@@ -12,6 +12,16 @@ import { fill, texts } from './texts.js';
 
 export type NeoThermostatMode = 'heat' | 'cool' | 'auto' | 'off';
 
+const ALL: NeoThermostatMode[] = ['heat', 'cool', 'auto', 'off'];
+
+/** What is usual for each kind. Every value can be set on its own as well. */
+const KINDS = {
+  room: { min: 10, max: 30, step: .5, modes: ALL },
+  fridge: { min: 2, max: 8, step: 1, modes: [] },
+  freezer: { min: -24, max: -14, step: 1, modes: [] },
+  boiler: { min: 40, max: 65, step: 1, modes: [] },
+} satisfies Record<string, { min: number; max: number; step: number; modes: NeoThermostatMode[] }>;
+
 /** The dial leaves a quarter open at the bottom. */
 const ARC = 'M41.75 190.25A105 105 0 1 1 190.25 190.25';
 
@@ -45,36 +55,47 @@ export class NeoThermostat extends NeoDevice {
     @media (forced-colors: active) { .rest { stroke: GrayText; } .done { stroke: Highlight; } }
   `];
 
+  /** What it is for. It brings the usual range, steps and modes. A boiler is anything that heats water. */
+  @property() kind: 'room' | 'fridge' | 'freezer' | 'boiler' = 'room';
+
   /** The temperature it should reach. */
   @property({ type: Number }) target = 20;
 
   /** The temperature now. */
   @property({ type: Number }) current: number | undefined;
 
-  @property({ type: Number }) min = 10;
-  @property({ type: Number }) max = 30;
+  /** The lowest temperature. Without it, what is usual for its kind. */
+  @property({ type: Number }) min: number | undefined;
 
-  /** The distance between two temperatures. */
-  @property({ type: Number }) step = .5;
+  /** The highest temperature. Without it, what is usual for its kind. */
+  @property({ type: Number }) max: number | undefined;
+
+  /** The distance between two temperatures. Without it, what is usual for its kind. */
+  @property({ type: Number }) step: number | undefined;
 
   /** What stands behind the numbers. */
   @property() unit = '°';
 
-  /** What it does. */
+  /** What it does. A fridge and a freezer always cool. */
   @property() mode: 'heat' | 'cool' | 'auto' | 'off' = 'heat';
 
-  /** What it can do. With less than two, there is nothing to choose. As an attribute it is JSON. */
-  @property({ type: Array }) modes: NeoThermostatMode[] = ['heat', 'cool', 'auto', 'off'];
+  /** What it can do. With less than two, there is nothing to choose. Without it, what is usual for its kind. As an attribute it is JSON. */
+  @property({ type: Array }) modes: NeoThermostatMode[] | undefined;
 
   @state() private held = false;
   #before = 0;
 
   get #off(): boolean { return this.mode === 'off'; }
 
-  get #digits(): number { return this.step % 1 ? 1 : 0; }
+  get #min(): number { return this.min ?? this.#usual.min; }
+  get #max(): number { return this.max ?? this.#usual.max; }
+  get #step(): number { return this.step ?? this.#usual.step; }
+  get #usual() { return KINDS[this.kind] ?? KINDS.room; }
+
+  get #digits(): number { return this.#step % 1 ? 1 : 0; }
 
   #set(next: number): boolean {
-    const value = snap(next, this.min, this.max, this.step);
+    const value = snap(next, this.#min, this.#max, this.#step);
     if (value === this.target) return false;
     this.commit('target', value, 'input');
     return true;
@@ -92,9 +113,9 @@ export class NeoThermostat extends NeoDevice {
     const turn = (Math.atan2(y, x) * 180 / Math.PI - 135 + 720) % 360;
     const at = turn > 315 ? 0 : clamp(turn / 270, 0, 1);
     // Dragging past an end must not jump to the other one.
-    const was = (this.target - this.min) / (this.max - this.min);
+    const was = (this.target - this.#min) / (this.#max - this.#min);
     if (this.held && Math.abs(at - was) > .6) return;
-    this.#set(this.min + at * (this.max - this.min));
+    this.#set(this.#min + at * (this.#max - this.#min));
   }
 
   #down(event: PointerEvent): void {
@@ -126,20 +147,23 @@ export class NeoThermostat extends NeoDevice {
     const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4, Home: -Infinity, End: Infinity }[event.key];
     if (!by || this.disabled || this.#off) return;
     event.preventDefault();
-    this.#go(clamp(this.target + by * this.step, this.min, this.max));
+    this.#go(clamp(this.target + by * this.#step, this.#min, this.#max));
   }
 
   protected override render() {
-    const part = (value: number) => clamp((value - this.min) / (this.max - this.min), 0, 1) * 100;
+    const part = (value: number) => clamp((value - this.#min) / (this.#max - this.#min), 0, 1) * 100;
     const say = (value: number) => format(this, value, this.unit, this.#digits);
-    const title = { heat: texts.heatTo, cool: texts.coolTo, auto: texts.keepAt, off: texts.off }[this.mode];
+    const cold = this.kind === 'fridge' || this.kind === 'freezer';
+    const does = cold && !this.#off ? 'cool' : this.mode;
+    const modes = this.modes ?? this.#usual.modes;
+    const title = { heat: texts.heatTo, cool: texts.coolTo, auto: texts.keepAt, off: texts.off }[does];
     const names = { heat: texts.heat, cool: texts.cool, auto: texts.auto, off: texts.off };
     const idle = this.disabled || this.#off;
     const now = this.current === undefined ? '' : fill(texts.now, { value: say(this.current) });
     const done = part(this.target);
     return html`
-      <div class="dial ${this.mode} ${this.held ? 'held' : ''}" role="slider" tabindex=${idle ? -1 : 0} aria-label=${this.label || texts.target} aria-disabled=${idle ? 'true' : nothing}
-        aria-valuemin=${this.min} aria-valuemax=${this.max} aria-valuenow=${clamp(this.target, this.min, this.max)} aria-valuetext=${[this.#off ? texts.off : say(this.target), now].filter(Boolean).join(', ')}
+      <div class="dial ${does} ${this.held ? 'held' : ''}" role="slider" tabindex=${idle ? -1 : 0} aria-label=${this.label || texts.target} aria-disabled=${idle ? 'true' : nothing}
+        aria-valuemin=${this.#min} aria-valuemax=${this.#max} aria-valuenow=${clamp(this.target, this.#min, this.#max)} aria-valuetext=${[this.#off ? texts.off : say(this.target), now].filter(Boolean).join(', ')}
         @pointerdown=${this.#down} @pointermove=${(event: PointerEvent) => { if (this.held) this.#follow(event); }} @pointerup=${this.#up} @pointercancel=${this.#cancel} @keydown=${this.#key}>
         <div class="plate"></div>
         <svg aria-hidden="true" viewBox="0 0 232 232">
@@ -150,10 +174,10 @@ export class NeoThermostat extends NeoDevice {
         <div class="middle"><span>${title}</span><b>${this.#off ? '–' : say(this.target)}</b><span class="now">${now}</span></div>
       </div>
       <div class="buttons">
-        <neo-button icon-only aria-label=${texts.colder} ?disabled=${idle || this.target <= this.min} @click=${() => this.#go(this.target - this.step)}><neo-icon name="minus"></neo-icon></neo-button>
-        <neo-button icon-only aria-label=${texts.warmer} ?disabled=${idle || this.target >= this.max} @click=${() => this.#go(this.target + this.step)}><neo-icon name="plus"></neo-icon></neo-button>
+        <neo-button icon-only aria-label=${texts.colder} ?disabled=${idle || this.target <= this.#min} @click=${() => this.#go(this.target - this.#step)}><neo-icon name="minus"></neo-icon></neo-button>
+        <neo-button icon-only aria-label=${texts.warmer} ?disabled=${idle || this.target >= this.#max} @click=${() => this.#go(this.target + this.#step)}><neo-icon name="plus"></neo-icon></neo-button>
       </div>
-      ${this.modes.length > 1 ? html`<neo-segmented label=${texts.mode} .options=${this.modes.map((value) => ({ value, label: names[value] }))} .value=${this.mode} ?disabled=${this.disabled}
+      ${modes.length > 1 ? html`<neo-segmented label=${texts.mode} .options=${modes.map((value) => ({ value, label: names[value] }))} .value=${this.mode} ?disabled=${this.disabled}
         @input=${(event: Event) => event.stopPropagation()} @change=${(event: Event) => this.commitOnce('mode', (event.target as NeoSegmented).value, event)}></neo-segmented>` : nothing}`;
   }
 }

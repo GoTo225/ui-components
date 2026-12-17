@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { NeoMedia } from 'neo-react';
 import { fn } from 'storybook/test';
-import { outputs } from '../../shared/examples';
+import { coverArt, outputs } from '../../shared/examples';
 import { describeReact } from './describe';
 
 type Args = ComponentProps<typeof NeoMedia>;
@@ -10,7 +10,7 @@ type Args = ComponentProps<typeof NeoMedia>;
 const meta: Meta<Args> = {
   title: 'Smart home/Media',
   ...describeReact('neo-media'),
-  args: { heading: 'Slow Harbour', note: 'The Lantern Trio', status: 'Playing on Kitchen speaker', playing: true, volume: 35, output: 'kitchen', outputs, label: 'Kitchen speaker', disabled: false, flat: false, onInput: fn(), onChange: fn(), onPrevious: fn(), onNext: fn() },
+  args: { picture: coverArt, icon: 'speaker', heading: 'Slow Harbour', note: 'The Lantern Trio', status: 'Playing on Kitchen speaker', playing: true, volume: 35, muted: false, output: 'kitchen', outputs, label: 'Kitchen speaker', disabled: false, flat: false, onInput: fn(), onChange: fn(), onPrevious: fn(), onNext: fn() },
   render: (args) => <div style={{ maxWidth: 374 }}><NeoMedia {...args} /></div>,
 };
 export default meta;
@@ -18,5 +18,9 @@ export default meta;
 export const Playground: StoryObj<Args> = {};
 
 export const Paused: StoryObj<Args> = { args: { playing: false, status: 'Paused' } };
+
+export const Television: StoryObj<Args> = { args: { label: 'Living room TV', icon: 'tv', picture: '', heading: 'The Long Winter', note: 'Season 2, part 4', status: 'Playing on Living room TV', output: 'tv' } };
+
+export const Muted: StoryObj<Args> = { args: { muted: true } };
 
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };

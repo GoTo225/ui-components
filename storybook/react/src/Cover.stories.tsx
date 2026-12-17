@@ -20,4 +20,14 @@ export const Curtain: StoryObj<Args> = { args: { label: 'Bedroom curtain', kind:
 
 export const GarageDoor: StoryObj<Args> = { args: { label: 'Garage door', kind: 'door', closed: 70 } };
 
+export const Shutters: StoryObj<Args> = { args: { label: 'Bedroom shutters', kind: 'shutter', closed: 45 } };
+
+export const Gate: StoryObj<Args> = { args: { label: 'Driveway gate', kind: 'gate', closed: 60 } };
+
+export const Window: StoryObj<Args> = { args: { label: 'Roof window', kind: 'window', closed: 55 } };
+
+export const Awning: StoryObj<Args> = { args: { label: 'Terrace awning', kind: 'awning', closed: 40 } };
+
+export const Valve: StoryObj<Args> = { args: { label: 'Main water valve', kind: 'valve', closed: 30 } };
+
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };

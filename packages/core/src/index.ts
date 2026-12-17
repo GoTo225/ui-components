@@ -40,6 +40,7 @@ export { NeoFan } from './fan.js';
 export { NeoLock } from './lock.js';
 export { NeoAlarm } from './alarm.js';
 export { NeoMedia } from './media.js';
+export { NeoRemote, type NeoRemoteDetail, type NeoRemoteKey } from './remote.js';
 export { NeoCamera } from './camera.js';
 export { NeoFloorPlan, type NeoRoom } from './floor-plan.js';
 export { NeoRule } from './rule.js';

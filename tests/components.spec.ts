@@ -260,7 +260,7 @@ test.describe('appliances', () => {
   });
 
   test('oven, watering, feeder and network', async ({ page }) => {
-    const oven = page.locator('neo-cooker');
+    const oven = page.locator('neo-cooker').first();
     await oven.getByRole('button', { name: 'Warmer' }).click();
     await expect(last(page)).toHaveText('Oven: temperature = 185');
     await oven.getByRole('radio', { name: 'Grill' }).click();
@@ -349,6 +349,113 @@ test.describe('dashboard', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.locator('#broken')).toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('#broken neo-stat')).toBeVisible();
+  });
+});
+
+test.describe('more of the home', () => {
+  test.beforeEach(({ page }) => page.goto('/home.html'));
+  const cover = (page: Page, kind: string) => page.locator(`neo-cover[kind=${kind}]`);
+  const closed = async (page: Page, kind: string) => Number(await cover(page, kind).getByRole('slider').getAttribute('aria-valuenow'));
+
+  test('every cover follows the finger its own way', async ({ page }) => {
+    // Where the finger goes on the picture, and how far closed that is.
+    for (const [kind, to, value] of [
+      ['gate', [.8, .5], 80], ['window', [.6, .5], 50], ['shutter', [.75, .5], 50], ['curtain', [.9, .5], 20],
+      ['awning', [.5, .51], 50], ['door', [.5, .3], 30], ['valve', [.5, .1], 100], ['valve', [.9, .5], 0],
+    ] as [string, [number, number], number][]) {
+      await drag(page, cover(page, kind).getByRole('slider'), [.3, .4], to);
+      expect(Math.abs(await closed(page, kind) - value), `${kind} at ${to}`).toBeLessThanOrEqual(4);
+    }
+  });
+
+  test('an awning rolls out, and its keys move what you see', async ({ page }) => {
+    const awning = cover(page, 'awning');
+    const view = awning.getByRole('slider');
+    await expect(view).toHaveAttribute('aria-valuetext', '60% out');
+    await view.press('ArrowDown');
+    await expect(view).toHaveAttribute('aria-valuetext', '65% out');
+    await awning.getByRole('button', { name: 'Roll in' }).click();
+    await expect(view).toHaveAttribute('aria-valuetext', 'Rolled in');
+    await expect(last(page)).toHaveText('Terrace awning: closed = 100');
+    await awning.getByRole('button', { name: 'Roll out' }).click();
+    await expect(view).toHaveAttribute('aria-valuetext', 'Fully out');
+  });
+
+  test('a remote sends its keys, and repeats while held', async ({ page }) => {
+    const remote = page.locator('#remote');
+    await remote.evaluate((element) => {
+      const pressed: string[] = [];
+      Object.assign(window, { pressed });
+      element.addEventListener('neo-press', (event) => pressed.push((event as CustomEvent<{ value: string }>).detail.value));
+    });
+    const pressed = () => page.evaluate(() => (window as unknown as { pressed: string[] }).pressed.splice(0));
+    for (const name of ['Up', 'Left', 'OK', 'Right', 'Down', 'Back', 'Home', 'Menu', 'Louder', 'Next channel']) await remote.getByRole('button', { name, exact: true }).click();
+    await remote.getByRole('button', { name: 'OK' }).press('Enter');
+    expect(await pressed()).toEqual(['up', 'left', 'ok', 'right', 'down', 'back', 'home', 'menu', 'louder', 'channel-up', 'ok']);
+    await remote.getByRole('button', { name: 'Quieter' }).click({ delay: 1000 });
+    const held = await pressed();
+    expect(held.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(held)).toEqual(new Set(['quieter']));
+    await page.waitForTimeout(400);
+    expect(await pressed()).toEqual([]);
+    // The middle has no use for being held.
+    await remote.getByRole('button', { name: 'OK' }).click({ delay: 700 });
+    expect(await pressed()).toEqual(['ok']);
+  });
+
+  test('a remote: mute, source, and off leaves only power', async ({ page }) => {
+    const remote = page.locator('#remote');
+    await remote.getByRole('button', { name: 'Mute' }).click();
+    await expect(remote.getByRole('button', { name: 'Mute' })).toHaveAttribute('aria-pressed', 'true');
+    await remote.getByRole('button', { name: 'Source Live TV' }).click();
+    await page.getByRole('menuitem', { name: 'Game console' }).click();
+    await expect(last(page)).toHaveText('Living room TV: source = hdmi1');
+    const power = remote.getByRole('button', { name: 'Power' });
+    await power.click();
+    await expect(power).toHaveAttribute('aria-pressed', 'false');
+    await expect(remote.getByRole('button', { name: 'OK' })).toBeDisabled();
+    await power.click();
+    await expect(remote.getByRole('button', { name: 'OK' })).toBeEnabled();
+  });
+
+  test('a speaker shows its cover, or its icon when that fails', async ({ page }) => {
+    const media = page.locator('neo-media');
+    await expect(media.locator('img')).toBeVisible();
+    await media.getByRole('button', { name: 'Mute' }).click();
+    await expect(media).toHaveAttribute('muted');
+    const good = await media.evaluate((element) => {
+      const it = element as HTMLElement & { picture: string };
+      const { picture } = it;
+      it.picture = 'data:image/png;base64,AAAA';
+      return picture;
+    });
+    await expect(media.locator('img')).toHaveCount(0);
+    await expect(media.locator('.cover neo-icon')).toBeVisible();
+    await media.evaluate((element, picture) => { (element as HTMLElement & { picture: string }).picture = picture; }, good);
+    await expect(media.locator('img')).toBeVisible();
+  });
+
+  test('fridge, boiler, kettle and microwave know their usual range', async ({ page }) => {
+    const fridge = page.locator('neo-thermostat[kind=fridge]');
+    const dial = fridge.getByRole('slider');
+    await expect(fridge).toContainText('Cool to');
+    await expect(fridge.getByRole('radio')).toHaveCount(0);
+    await dial.press('End');
+    await expect(dial).toHaveAttribute('aria-valuetext', '8°, 5° now');
+    await expect(fridge.getByRole('button', { name: 'Warmer' })).toBeDisabled();
+    // Your own range wins.
+    await fridge.evaluate((element) => element.setAttribute('max', '12'));
+    await dial.press('End');
+    await expect(dial).toHaveAttribute('aria-valuenow', '12');
+    await expect(page.locator('neo-thermostat[kind=boiler]').getByRole('slider')).toHaveAttribute('aria-valuemax', '65');
+    const kettle = page.locator('neo-cooker[kind=kettle]');
+    await kettle.getByRole('button', { name: 'Warmer' }).click();
+    await expect(kettle.getByRole('button', { name: 'Warmer' })).toBeDisabled();
+    await kettle.getByRole('button', { name: 'Heat up' }).click();
+    await expect(last(page)).toHaveText('Kettle: running = true');
+    const microwave = page.locator('neo-cooker[kind=microwave]');
+    await microwave.getByRole('button', { name: 'More', exact: true }).click();
+    await expect(microwave.locator('b').first()).toHaveText(/700\sW/);
   });
 });
 
@@ -480,6 +587,12 @@ test.describe('dashboard tools', () => {
     await page.getByRole('button', { name: 'Edit layout' }).click();
     await watch(page, 'board');
     const handle = async (name: string) => (await page.getByRole('button', { name: `Move ${name}` }).boundingBox())!;
+    /** Waits for the tools to slide in, and for widgets to glide home. Two equal positions would not prove it: Firefox may skip frames. */
+    const still = () => page.locator('#board').evaluate(async (board) => {
+      const moving = () => [...board.shadowRoot!.querySelectorAll('.cell')].flatMap((cell) => cell.getAnimations({ subtree: true }));
+      while (moving().length) await Promise.allSettled(moving().map((one) => one.finished));
+    });
+    await still();
     const grab = async () => {
       const [from, to] = [await handle('Energy'), await handle('Indoor temperature')];
       await page.mouse.move(from.x + 24, from.y + 24);
@@ -492,13 +605,13 @@ test.describe('dashboard tools', () => {
     const start = await handle('Energy');
     await page.mouse.move(start.x + 24, start.y + 124, { steps: 5 });
     const now = await handle('Energy');
-    expect(Math.abs(now.y - start.y - 100)).toBeLessThan(8);
+    expect(Math.abs(now.y - start.y - 100)).toBeLessThan(2);
     await page.keyboard.press('Escape');
     await page.mouse.up();
     expect((await order(page)).slice(0, 4)).toEqual(['energy', 'cost', 'indoor', 'goal']);
     expect(await seen(page)).not.toContain('change');
     // Gliding back must be over, or the handles are somewhere else.
-    await page.waitForTimeout(350);
+    await still();
     await grab();
     await page.mouse.up();
     expect((await order(page)).slice(0, 4)).toEqual(['cost', 'indoor', 'energy', 'goal']);

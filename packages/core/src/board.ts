@@ -39,11 +39,10 @@ export class NeoBoard extends LitElement {
     .editing .cell { border-radius: 28px; outline: 2px dashed var(--neo-edge); outline-offset: 4px; }
     .held { z-index: 2; }
     .grid .held { outline: 3px solid var(--neo-accent); background: var(--neo-ground); box-shadow: var(--neo-raised-3); }
-    .bar { position: absolute; z-index: 1; bottom: -10px; inset-inline-end: 10px; display: flex; gap: 6px; padding: 6px; border-radius: 30px; --neo-ground: var(--neo-glass-hover); animation: in var(--neo-open) var(--neo-ease); }
+    .bar { position: absolute; z-index: 1; bottom: -10px; inset-inline-end: 10px; display: flex; gap: 6px; padding: 6px; border-radius: 30px; --neo-ground: var(--neo-glass-hover); }
     .bar neo-button { border-radius: 50%; }
     .move { cursor: grab; touch-action: none; }
     .held .move { cursor: grabbing; }
-    @keyframes in { from { opacity: 0; transform: translateY(8px); } }
   `];
 
   /** Names the dashboard. */
@@ -228,8 +227,12 @@ export class NeoBoard extends LitElement {
     if (changed.has('editing') && !this.editing) this.#end(true);
   }
 
-  protected override updated(): void {
+  protected override updated(changed: PropertyValues<this>): void {
     setLabel(this, this.label);
+    // Not in CSS: there it would start again whenever a widget changes places.
+    if (changed.has('editing') && this.editing && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const bar of this.grid.querySelectorAll('.bar')) bar.animate([{ opacity: 0, transform: 'translateY(8px)' }, {}], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    }
     const places = this.#places;
     this.#places = null;
     if (places) {

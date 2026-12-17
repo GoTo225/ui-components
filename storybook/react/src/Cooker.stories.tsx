@@ -9,7 +9,7 @@ type Args = ComponentProps<typeof NeoCooker>;
 const meta: Meta<Args> = {
   title: 'Smart home/Cooker',
   ...describeReact('neo-cooker'),
-  args: { label: 'Oven', temperature: 180, min: 50, max: 250, step: 5, unit: '°', mode: 'Fan', modes: ['Fan', 'Top', 'Grill'], timer: 35, maxTimer: 120, running: false, note: '', disabled: false, flat: false, onInput: fn(), onChange: fn() },
+  args: { label: 'Oven', temperature: 180, kind: 'oven', mode: 'Fan', modes: ['Fan', 'Top', 'Grill'], timer: 35, running: false, note: '', disabled: false, flat: false, onInput: fn(), onChange: fn() },
   render: (args) => <div style={{ maxWidth: 374 }}><NeoCooker {...args} /></div>,
 };
 export default meta;
@@ -18,6 +18,12 @@ export const Playground: StoryObj<Args> = {};
 
 export const HeatingUp: StoryObj<Args> = { args: { running: true, note: '120° now' } };
 
-export const Kettle: StoryObj<Args> = { args: { label: 'Kettle', temperature: 95, min: 60, max: 100, modes: [], timer: undefined } };
+export const Kettle: StoryObj<Args> = { args: { label: 'Kettle', kind: 'kettle', temperature: 95, modes: [], timer: undefined } };
+
+export const Microwave: StoryObj<Args> = { args: { label: 'Microwave', kind: 'microwave', temperature: 600, modes: [], timer: 4 } };
+
+export const Fryer: StoryObj<Args> = { args: { label: 'Air fryer', kind: 'fryer', modes: [], timer: 18 } };
+
+export const WaterBath: StoryObj<Args> = { args: { label: 'Water bath', kind: 'waterbath', temperature: 56.5, modes: [], timer: 90 } };
 
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };

@@ -25,7 +25,8 @@ const MODELS = {
   'neo-fan': device('speed', 'swing'),
   'neo-lock': device('locked'),
   'neo-alarm': device('mode'),
-  'neo-media': device('playing', 'volume', 'output'),
+  'neo-media': device('playing', 'volume', 'muted', 'output'),
+  'neo-remote': device('on', 'muted', 'source'),
   'neo-camera': device('paused', 'talking', 'ringing'),
   'neo-floor-plan': device('lit'),
   'neo-rule': device('trigger', 'condition', 'action', 'active'),
@@ -66,7 +67,7 @@ const details = [...new Set(elements.flatMap((e) => e.events.map(detail)).filter
 
 // What an app needs besides the components, so that it can stay with one import.
 const SHARED = `export { addIcons, iconNames, setTexts } from 'neo-core';
-export type { NeoAlert, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoUptimeState, NeoZone } from 'neo-core';`;
+export type { NeoAlert, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoUptimeState, NeoZone } from 'neo-core';`;
 
 function write(target, files) {
   const dir = new URL(`${target}/src/`, root);

@@ -58,7 +58,7 @@
         <h2>Alarm</h2>
         <neo-alarm label="Alarm" mode="home" note="You can move freely inside."></neo-alarm>
         <h2>Speaker</h2>
-        <neo-media label="Kitchen speaker" heading="Slow Harbour" note="The Lantern Trio" status="Playing on Kitchen speaker" playing volume="35"
+        <neo-media label="Kitchen speaker" picture="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cpath fill='%235A3F86' d='M0 0h92v92H0z'/%3E%3Cpath fill='%23F0805A' d='M0 34h92v40H0z'/%3E%3Ccircle cx='46' cy='44' r='17' fill='%23FFD27A'/%3E%3Cpath fill='%2357306A' d='M0 58q24-14 46-4t46-2v22H0z'/%3E%3Cpath fill='%23B4566F' d='M0 70h92v22H0z'/%3E%3C/svg%3E" heading="Slow Harbour" note="The Lantern Trio" status="Playing on Kitchen speaker" playing volume="35"
           output="kitchen" outputs='[{"value":"kitchen","label":"Kitchen speaker"},{"value":"tv","label":"Living room TV"},{"value":"all","label":"Whole house"}]'></neo-media>
         <h2>Sensors</h2>
         <div class="pairs">
@@ -112,6 +112,20 @@
         <h2>Pet feeder</h2>
         <neo-dispenser label="Pet feeder" amount="2" portion="12" action="Feed now" note="Last fed at 07:15, 24 g."></neo-dispenser>
       </div>
+    </div>
+
+    <div class="columns">
+      <div><h2>Gate</h2><neo-cover label="Driveway gate" kind="gate" closed="60"></neo-cover></div>
+      <div><h2>Window</h2><neo-cover label="Roof window" kind="window" closed="55"></neo-cover></div>
+      <div><h2>Shutters</h2><neo-cover label="Bedroom shutters" kind="shutter" closed="45"></neo-cover></div>
+      <div><h2>Awning</h2><neo-cover label="Terrace awning" kind="awning" closed="40"></neo-cover></div>
+      <div><h2>Water valve</h2><neo-cover label="Main water valve" kind="valve" closed="30"></neo-cover></div>
+      <div><h2>Fridge</h2><neo-thermostat label="Fridge" kind="fridge" target="4" current="5"></neo-thermostat></div>
+      <div><h2>Remote</h2><neo-remote id="remote" label="Living room TV" on channels source="tv"
+        sources='[{"value":"tv","label":"Live TV"},{"value":"hdmi1","label":"Game console"},{"value":"hdmi2","label":"Streaming box"}]'></neo-remote></div>
+      <div><h2>Kettle</h2><neo-cooker label="Kettle" kind="kettle" temperature="95"></neo-cooker>
+        <h2>Microwave</h2><neo-cooker label="Microwave" kind="microwave" temperature="600" timer="4"></neo-cooker></div>
+      <div><h2>Hot water</h2><neo-thermostat label="Hot water" kind="boiler" target="55" current="51"></neo-thermostat></div>
     </div>
 
     <div class="columns">

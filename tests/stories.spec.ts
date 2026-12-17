@@ -3,11 +3,18 @@ import { expect, test } from '@playwright/test';
 
 interface Entry { id: string; type: 'story' | 'docs' }
 
-for (const theme of ['Light', 'Dark']) {
-  test(`every story renders and is accessible, ${theme.toLowerCase()}`, async ({ page, request }) => {
+// The theme arrives after the first picture, and colours fade over. Half-way they are neither one nor the other,
+// and nobody reads them. Without motion there is no fade, so only the finished colours are checked.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+// In parts, so that each stays within its time however many stories there are.
+const PARTS = 4;
+
+for (const theme of ['Light', 'Dark']) for (let part = 0; part < PARTS; part++) {
+  test(`every story renders and is accessible, ${theme.toLowerCase()}, part ${part + 1} of ${PARTS}`, async ({ page, request }) => {
     test.setTimeout(120_000);
     const { entries } = (await (await request.get('/index.json')).json()) as { entries: Record<string, Entry> };
-    const stories = Object.values(entries).filter((entry) => entry.type === 'story');
+    const stories = Object.values(entries).filter((entry) => entry.type === 'story').filter((_, i) => i % PARTS === part);
     expect(stories.length).toBeGreaterThan(7);
     const errors: string[] = [];
     await page.addInitScript(() => window.addEventListener('error', (event) => console.error(event.message)));
@@ -16,7 +23,8 @@ for (const theme of ['Light', 'Dark']) {
 
     for (const { id } of stories) {
       await test.step(id, async () => {
-        await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
+        // Storybook's own accessibility check would run at the same time, with the same axe, and they disturb each other.
+        await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};a11y.manual:!true`);
         const component = page.locator('#storybook-root').locator('neo-button, neo-switch, neo-menu, neo-board, div[style] > *').first();
         await expect(component).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
@@ -26,7 +34,7 @@ for (const theme of ['Light', 'Dark']) {
           await expect(page.getByRole('menu').first()).toHaveCSS('opacity', '1');
         }
         const { violations } = await new AxeBuilder({ page }).include('#storybook-root').disableRules(['region', 'page-has-heading-one']).analyze();
-        expect.soft(violations.map(({ id: rule, nodes }) => `${id}: ${rule} ${nodes.map((node) => node.html.slice(0, 120)).join(' | ')}`)).toEqual([]);
+        expect.soft(violations.map(({ id: rule, nodes }) => `${id}: ${rule} ${nodes.map((node) => `${node.html.slice(0, 120)} ${node.failureSummary?.split('\n')[1] ?? ''}`).join(' | ')}`)).toEqual([]);
       });
     }
     expect(errors).toEqual([]);

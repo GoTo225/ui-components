@@ -56,6 +56,7 @@
     "./dist/meter.js",
     "./dist/multiples.js",
     "./dist/network.js",
+    "./dist/remote.js",
     "./dist/robot.js",
     "./dist/rule.js",
     "./dist/scatter.js",

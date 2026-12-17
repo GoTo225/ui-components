@@ -1,7 +1,7 @@
 import 'neo-tokens/tokens.css';
 import '../../storybook/shared/page.css';
 import 'neo-core';
-import type { NeoDispenser, NeoLock, NeoNetwork, NeoOption, NeoRule, NeoScene, NeoSwitch } from 'neo-core';
+import type { NeoDispenser, NeoLock, NeoNetwork, NeoOption, NeoRemoteDetail, NeoRule, NeoScene, NeoSwitch } from 'neo-core';
 
 document.getElementById('dark')!.addEventListener('change', (event) => {
   document.documentElement.dataset['theme'] = (event.target as NeoSwitch).checked ? 'dark' : 'light';
@@ -41,6 +41,7 @@ document.querySelector<NeoNetwork>('neo-network')!.addEventListener('neo-restart
   network.busy = true;
   setTimeout(() => { network.busy = false; }, 800);
 });
+document.addEventListener('neo-press', (event) => { last.textContent = `Living room TV: ${(event as CustomEvent<NeoRemoteDetail>).detail.value}`; });
 document.addEventListener('neo-find', () => { last.textContent = 'Robot vacuum: beep'; });
 document.addEventListener('neo-snapshot', () => { last.textContent = 'Front door: picture saved'; });
 
