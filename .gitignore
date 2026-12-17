@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-18/
+.angular/
+test-results/
+playwright-report/
+
+# Generated from neo-core by scripts/generate.mjs
+custom-elements.json
+packages/react/src/
+packages/angular/src/

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo dashboard</title>
+</head>
+<body>
+  <main class="wide">
+    <header class="bar">
+      <h1>Dashboard</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </header>
+    <div class="bar">
+      <neo-segmented id="range" label="Time span" value="Week" options='["Day","Week","Month"]'></neo-segmented>
+      <neo-button id="table">Show numbers</neo-button>
+    </div>
+
+    <div class="tiles">
+      <neo-widget level="2" heading="Energy" note="This week">
+        <neo-stat id="energy" value="44.8" digits="1" unit="kWh" trend="down" change="3.1 kWh less than last week">
+          <neo-sparkline label="Energy for each day" values="[6.2,5.5,7.2,6.9,5.9,7.6,5.5]"></neo-sparkline>
+        </neo-stat>
+      </neo-widget>
+      <neo-widget level="2" heading="Cost" note="This week">
+        <neo-stat value="13.89" digits="2" unit="€" trend="up" bad change="0.97 € more than last week">
+          <neo-sparkline type="bar" label="Cost for each day" values="[1.9,1.7,2.2,2.1,1.8,2.4,1.7]"></neo-sparkline>
+        </neo-stat>
+      </neo-widget>
+      <neo-widget level="2" heading="Indoor temperature" note="This week, average">
+        <neo-stat value="20.6" digits="1" unit="°C" change="Lowest 20.0°, highest 21.4°">
+          <neo-sparkline values="[21.4,21.1,20.1,20,21.2,20.1,20.4]"></neo-sparkline>
+        </neo-stat>
+      </neo-widget>
+      <neo-widget level="2" heading="Goal met" note="Under 7 kWh a day">
+        <neo-stat value="12" unit="of 14 days" change="Two days over">
+          <neo-sparkline type="goal" label="12 of 14 days" values="[1,1,1,0,1,1,1,1,1,1,1,1,0,1]"></neo-sparkline>
+        </neo-stat>
+      </neo-widget>
+    </div>
+
+    <div class="split">
+      <neo-widget level="2" heading="Consumption" note="kWh, per day">
+        <neo-menu slot="actions" align="end">
+          <neo-button slot="trigger" icon-only aria-label="More about consumption"><neo-icon name="more"></neo-icon></neo-button>
+          <neo-menu-item value="stacked">Stacked</neo-menu-item>
+          <neo-menu-item value="grouped">Side by side</neo-menu-item>
+        </neo-menu>
+        <neo-bar-chart id="use" label="Consumption" unit="kWh" digits="1"></neo-bar-chart>
+      </neo-widget>
+      <neo-widget level="2" heading="Where it goes" note="Share of 44.8 kWh">
+        <neo-donut label="Where it goes" unit="kWh" digits="1" parts='[{"name":"Heating","value":26.5},{"name":"Hot water","value":9.8},{"name":"Devices","value":8.5}]'></neo-donut>
+      </neo-widget>
+    </div>
+
+    <div class="split">
+      <neo-widget level="2" heading="Temperature" note="°C, per day">
+        <neo-line-chart id="temperature" label="Temperature" unit="°C" digits="1"></neo-line-chart>
+      </neo-widget>
+      <neo-widget level="2" heading="Rooms" note="kWh this week">
+        <div class="stack">
+          <neo-meter label="Living room" value="15.2" max="15.2" unit="kWh"></neo-meter>
+          <neo-meter label="Kitchen" value="12.5" max="15.2" unit="kWh"></neo-meter>
+          <neo-meter label="Bathroom" value="9.4" max="15.2" unit="kWh"></neo-meter>
+          <neo-meter label="Study" value="7.6" max="15.2" unit="kWh"></neo-meter>
+        </div>
+      </neo-widget>
+    </div>
+
+    <div class="split">
+      <neo-widget level="2" heading="When energy is used" note="kWh per two hours, average week">
+        <neo-heatmap id="heat" label="When energy is used" unit="kWh" note="Busiest from 18:00 to 20:00"></neo-heatmap>
+      </neo-widget>
+      <neo-widget level="2" heading="Humidity, bathroom" note="Last 24 hours">
+        <neo-line-chart id="humidity" label="Humidity" unit="%" limit="60" min="40" max="80"></neo-line-chart>
+      </neo-widget>
+    </div>
+
+    <div class="split">
+      <neo-widget level="2" heading="December budget" note="Day 15 of 31">
+        <neo-stat value="30.8" digits="2" unit="of 65 €">
+          <neo-meter big aria-label="December budget" value="30.8" max="65" unit="€" digits="2" mark="31.45" mark-label="plan for today"></neo-meter>
+        </neo-stat>
+      </neo-widget>
+      <neo-widget level="2" heading="Uptime" note="Last 30 days">
+        <div class="stack" id="uptime"></div>
+      </neo-widget>
+    </div>
+
+    <div class="tiles">
+      <neo-widget level="2" heading="Solar" state="loading"></neo-widget>
+      <neo-widget level="2" heading="Car" state="empty" message="No readings yet. They start tonight."></neo-widget>
+      <neo-widget level="2" id="broken" heading="Water" state="error" message="No answer from the hub"></neo-widget>
+      <neo-widget level="2" heading="Garden" state="stale" message="Last reading 2 hours ago"><neo-stat value="19" unit="°C"></neo-stat></neo-widget>
+    </div>
+  </main>
+  <script type="module" src="./dashboard.ts"></script>
+</body>
+</html>

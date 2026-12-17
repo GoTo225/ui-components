@@ -1,0 +1,44 @@
+packages:
+  - packages/*
+  - examples/*
+  - storybook/*
+
+# One version of each shared dependency for the whole repo.
+catalog:
+  lit: ^3.3.3
+  "@lit/react": ^1.0.8
+  typescript: ~5.9.3
+  vite: ^8.4.4
+  "@vitejs/plugin-react": ^6.3.1
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  "@types/react": ^19.0.0
+  "@types/react-dom": ^19.0.0
+  # An Angular library works in apps on its own major version or newer,
+  # so it is built with the oldest version we support.
+  "@angular/common": ^20.3.36
+  "@angular/compiler": ^20.3.36
+  "@angular/compiler-cli": ^20.3.36
+  "@angular/core": ^20.3.36
+  "@angular/forms": ^20.3.36
+  "@angular/platform-browser": ^20.3.36
+  ng-packagr: ^20.3.2
+  rxjs: ^7.8.2
+  storybook: ^11.0.6
+  "@storybook/addon-a11y": ^11.0.6
+  "@storybook/addon-docs": ^11.0.6
+  "@storybook/addon-themes": ^11.0.6
+  "@fontsource/manrope": ^5.2.5
+
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - lmdb
+  - msgpackr-extract
+  - rs-module-lexer
+
+# Storybook for Angular runs on a newer Angular than the library is built with, so it gets
+# its own copy of neo-angular, as an app would. The copy is renewed after each build.
+syncInjectedDepsAfterScripts:
+  - build

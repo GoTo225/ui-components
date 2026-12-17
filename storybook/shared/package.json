@@ -1,0 +1,6 @@
+{
+  "name": "storybook-shared",
+  "private": true,
+  "type": "module",
+  "dependencies": { "neo-core": "workspace:^" }
+}

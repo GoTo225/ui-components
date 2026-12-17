@@ -1,0 +1,26 @@
+{
+  "name": "neo-angular",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The neo components for Angular",
+  "type": "module",
+  "main": "./dist/fesm2022/neo-angular.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/fesm2022/neo-angular.mjs" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": { "build": "ng-packagr -p ng-package.json -c tsconfig.json" },
+  "dependencies": { "neo-core": "workspace:^", "tslib": "^2.8.1" },
+  "peerDependencies": { "@angular/core": ">=20.0.0", "@angular/forms": ">=20.0.0" },
+  "devDependencies": {
+    "@angular/common": "catalog:",
+    "@angular/compiler": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "ng-packagr": "catalog:",
+    "rxjs": "catalog:",
+    "typescript": "catalog:"
+  }
+}

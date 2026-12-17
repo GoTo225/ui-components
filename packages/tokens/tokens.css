@@ -1,0 +1,132 @@
+/* Light is the default. The system setting decides unless data-theme says otherwise.
+   data-theme works on any element, so one part of a page can be dark. */
+:root,
+[data-theme] {
+  --neo-font: Manrope, system-ui, sans-serif;
+
+  /* Motion: pressing is instant, opening is slower than closing. */
+  --neo-press: 70ms;
+  --neo-move: 200ms;
+  --neo-open: 240ms;
+  --neo-close: 160ms;
+  --neo-ease: cubic-bezier(.2, .8, .2, 1);
+  --neo-pop: cubic-bezier(.34, 1.35, .64, 1);
+
+  --neo-radius: 16px;
+  --neo-radius-float: 26px;
+
+  /* Depth. Every list has four layers so that raised and sunk can blend into each other. */
+  --neo-none: 0 0 0 transparent;
+  --neo-none-in: inset 0 0 0 transparent;
+  --neo-raised-1: -3px -3px 7px var(--neo-light), 3px 3px 7px var(--neo-shade), var(--neo-none-in), var(--neo-none-in);
+  --neo-raised-2: -7px -7px 16px var(--neo-light), 7px 7px 16px var(--neo-shade), var(--neo-none-in), var(--neo-none-in);
+  --neo-raised-3: -14px -14px 32px var(--neo-light), 14px 14px 32px var(--neo-shade), var(--neo-none-in), var(--neo-none-in);
+  --neo-sunk-1: var(--neo-none), var(--neo-none), inset 2px 2px 5px var(--neo-shade), inset -2px -2px 5px var(--neo-light);
+  --neo-sunk-2: var(--neo-none), var(--neo-none), inset 5px 5px 11px var(--neo-shade), inset -5px -5px 11px var(--neo-light);
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --neo-ground: #DCE3E0;
+  --neo-light: #F8FBFA;
+  --neo-shade: #B2BEB9;
+  --neo-ink: #1D2926;
+  --neo-muted: #475651;
+  --neo-edge: #6B7C76;
+  --neo-accent: #0A6657;
+  --neo-on-accent: #FFFFFF;
+  --neo-danger: #A32810;
+  --neo-lamp: #FFC873;
+  --neo-water: #7384C9;
+  /* Chart colours, in this order. Checked for colour blindness and contrast; do not reorder. */
+  --neo-series-1: #007F66;
+  --neo-series-2: #B85C00;
+  --neo-series-3: #4B62B8;
+  --neo-series-4: #C2487F;
+  --neo-series-5: #7A7A00;
+  --neo-series-6: #7E4FB5;
+
+  --neo-glass: rgba(238, 244, 242, .64);
+  --neo-glass-rim: rgba(255, 255, 255, .9);
+  --neo-glass-glow: rgba(255, 255, 255, .42);
+  --neo-glass-shade: rgba(16, 30, 27, .22);
+  --neo-glass-edge: rgba(29, 41, 38, .72);
+  --neo-glass-hover: rgba(255, 255, 255, .38);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --neo-ground: #27312E;
+  --neo-light: #374540;
+  --neo-shade: #161C1A;
+  --neo-ink: #E8F0ED;
+  --neo-muted: #AEBDB7;
+  --neo-edge: #83958E;
+  --neo-accent: #63D2BA;
+  --neo-on-accent: #10201C;
+  --neo-danger: #FFA08A;
+  --neo-lamp: #FFC873;
+  --neo-water: #7C8FE0;
+  --neo-series-1: #1FA58C;
+  --neo-series-2: #D07A2A;
+  --neo-series-3: #7C8FE0;
+  --neo-series-4: #D9699F;
+  --neo-series-5: #A3A032;
+  --neo-series-6: #A67FDB;
+
+  --neo-glass: rgba(20, 28, 26, .78);
+  --neo-glass-rim: rgba(255, 255, 255, .5);
+  --neo-glass-glow: rgba(255, 255, 255, .16);
+  --neo-glass-shade: rgba(0, 0, 0, .5);
+  --neo-glass-edge: rgba(232, 240, 237, .72);
+  --neo-glass-hover: rgba(255, 255, 255, .1);
+}
+
+/* The same values as above: CSS cannot share them between a selector and a media query. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --neo-ground: #27312E;
+    --neo-light: #374540;
+    --neo-shade: #161C1A;
+    --neo-ink: #E8F0ED;
+    --neo-muted: #AEBDB7;
+    --neo-edge: #83958E;
+    --neo-accent: #63D2BA;
+    --neo-on-accent: #10201C;
+    --neo-danger: #FFA08A;
+    --neo-lamp: #FFC873;
+    --neo-water: #7C8FE0;
+    --neo-series-1: #1FA58C;
+    --neo-series-2: #D07A2A;
+    --neo-series-3: #7C8FE0;
+    --neo-series-4: #D9699F;
+    --neo-series-5: #A3A032;
+    --neo-series-6: #A67FDB;
+
+    --neo-glass: rgba(20, 28, 26, .78);
+    --neo-glass-rim: rgba(255, 255, 255, .5);
+    --neo-glass-glow: rgba(255, 255, 255, .16);
+    --neo-glass-shade: rgba(0, 0, 0, .5);
+    --neo-glass-edge: rgba(232, 240, 237, .72);
+    --neo-glass-hover: rgba(255, 255, 255, .1);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root,
+  [data-theme][data-theme] {
+    --neo-glass: var(--neo-ground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --neo-press: 0ms;
+    --neo-move: 0ms;
+    --neo-open: 0ms;
+    --neo-close: 0ms;
+  }
+}

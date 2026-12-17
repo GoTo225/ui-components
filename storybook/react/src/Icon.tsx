@@ -1,0 +1,7 @@
+export function Icon({ path, slot }: { path: string; slot?: string }) {
+  return (
+    <svg slot={slot} aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </svg>
+  );
+}

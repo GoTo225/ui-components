@@ -1,0 +1,65 @@
+{
+  "name": "neo-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The neo components as web components",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "custom-elements.json"
+  ],
+  "customElements": "custom-elements.json",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/alarm.js",
+    "./dist/bar-chart.js",
+    "./dist/button.js",
+    "./dist/cover.js",
+    "./dist/device-tile.js",
+    "./dist/dimmer.js",
+    "./dist/donut.js",
+    "./dist/fan.js",
+    "./dist/heatmap.js",
+    "./dist/icon.js",
+    "./dist/light.js",
+    "./dist/line-chart.js",
+    "./dist/lock.js",
+    "./dist/media.js",
+    "./dist/menu.js",
+    "./dist/menu-item.js",
+    "./dist/meter.js",
+    "./dist/scene.js",
+    "./dist/segmented.js",
+    "./dist/sensor.js",
+    "./dist/slider.js",
+    "./dist/sparkline.js",
+    "./dist/stat.js",
+    "./dist/switch.js",
+    "./dist/thermostat.js",
+    "./dist/uptime.js",
+    "./dist/widget.js"
+  ],
+  "scripts": {
+    "build": "tsc -p . && cem analyze --litelement --globs \"src/**/*.ts\" && node ../../scripts/generate.mjs"
+  },
+  "dependencies": {
+    "lit": "catalog:"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "typescript": "catalog:"
+  }
+}

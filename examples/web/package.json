@@ -1,0 +1,8 @@
+{
+  "name": "example-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "neo-core": "workspace:^", "neo-tokens": "workspace:^" },
+  "devDependencies": { "vite": "catalog:" }
+}

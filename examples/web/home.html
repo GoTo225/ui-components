@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo smart home</title>
+</head>
+<body>
+  <main class="wide">
+    <header class="bar">
+      <h1>Smart home</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </header>
+    <p><output id="last">Nothing changed yet</output></p>
+
+    <h2>Devices</h2>
+    <div class="devices">
+      <neo-device-tile label="Outlet" icon="outlet" status="Desk, 46 W" on></neo-device-tile>
+      <neo-device-tile label="Floor lamp" icon="lamp" status="At 60 %" on></neo-device-tile>
+      <neo-device-tile label="TV" icon="tv" status="Living room"></neo-device-tile>
+      <neo-device-tile label="Kettle" icon="kettle"></neo-device-tile>
+      <neo-device-tile label="Coffee maker" icon="coffee" status="Two cups"></neo-device-tile>
+      <neo-device-tile label="Radiator" icon="flame" status="To 21°" on></neo-device-tile>
+      <neo-device-tile label="Garden gate" icon="gate" status="Open" off-status="Closed"></neo-device-tile>
+      <neo-device-tile label="Study radiator" icon="flame" offline></neo-device-tile>
+    </div>
+
+    <div class="columns">
+      <div>
+        <h2>Light bulb</h2>
+        <neo-light label="Ceiling light" on brightness="70"></neo-light>
+        <h2>Dimmers</h2>
+        <div class="dimmers">
+          <neo-dimmer label="Ceiling" value="80"></neo-dimmer>
+          <neo-dimmer label="Lamp" icon="lamp" value="45"></neo-dimmer>
+          <neo-dimmer label="Strip" icon="strip" value="60"></neo-dimmer>
+          <neo-dimmer label="Spots" icon="spot"></neo-dimmer>
+        </div>
+        <h2>Scenes</h2>
+        <div class="pairs">
+          <neo-scene label="Good morning" note="Blinds up, 21°" icon="sun"></neo-scene>
+          <neo-scene label="Film night" note="Lights at 10 %" icon="tv" active></neo-scene>
+          <neo-scene label="Good night" note="All off, locked" icon="moon"></neo-scene>
+          <neo-scene label="Leaving" note="Alarm on, 17°" icon="door"></neo-scene>
+        </div>
+      </div>
+      <div>
+        <h2>Blind</h2>
+        <neo-cover label="Living room blind" closed="55" tilt="30"></neo-cover>
+        <h2>Thermostat</h2>
+        <neo-thermostat label="Living room" target="21.5" current="20"></neo-thermostat>
+        <h2>Fan</h2>
+        <neo-fan label="Bedroom fan" speed="2" automatic swing note="Bedroom, 23.4°"></neo-fan>
+      </div>
+      <div>
+        <h2>Lock</h2>
+        <neo-lock label="Front door" locked></neo-lock>
+        <h2>Alarm</h2>
+        <neo-alarm label="Alarm" mode="home" note="You can move freely inside."></neo-alarm>
+        <h2>Speaker</h2>
+        <neo-media label="Kitchen speaker" heading="Slow Harbour" note="The Lantern Trio" status="Playing on Kitchen speaker" playing volume="35"
+          output="kitchen" outputs='[{"value":"kitchen","label":"Kitchen speaker"},{"value":"tv","label":"Living room TV"},{"value":"all","label":"Whole house"}]'></neo-media>
+        <h2>Sensors</h2>
+        <div class="pairs">
+          <neo-sensor label="Motion, hall" value="Quiet" icon="motion"></neo-sensor>
+          <neo-sensor label="Bathroom window" value="Open" icon="window" alert></neo-sensor>
+          <neo-sensor label="Leak, cellar" value="Dry" icon="drop"></neo-sensor>
+          <neo-sensor label="Air, living room" value="Good, 612 ppm" icon="leaf"></neo-sensor>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div><h2>Curtain</h2><neo-cover label="Bedroom curtain" kind="curtain" closed="40"></neo-cover></div>
+      <div><h2>Garage</h2><neo-cover label="Garage door" kind="door" closed="70"></neo-cover></div>
+      <div><h2>Not reachable</h2><neo-thermostat label="Study" target="19" current="17.5" disabled></neo-thermostat></div>
+    </div>
+  </main>
+  <script type="module" src="./home.ts"></script>
+</body>
+</html>
