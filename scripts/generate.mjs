@@ -14,6 +14,10 @@ const MODELS = {
   'neo-segmented': { properties: ['value'], events: ['change'], form: true },
   'neo-dimmer': { properties: ['value'], events: ['input'], form: true },
   'neo-menu': { properties: ['open'], events: ['neo-open', 'neo-close'] },
+  'neo-date-range': { properties: ['start', 'end'], events: ['change'] },
+  'neo-filter-bar': { properties: ['active'], events: ['change'] },
+  'neo-log': { properties: ['following'], events: ['change'] },
+  'neo-board': { properties: ['layout'], events: ['change'] },
   'neo-device-tile': { properties: ['on'], events: ['change'] },
   'neo-light': device('on', 'brightness', 'color'),
   'neo-cover': device('closed', 'tilt'),
@@ -62,7 +66,7 @@ const details = [...new Set(elements.flatMap((e) => e.events.map(detail)).filter
 
 // What an app needs besides the components, so that it can stay with one import.
 const SHARED = `export { addIcons, iconNames, setTexts } from 'neo-core';
-export type { NeoLightColor, NeoOption, NeoRoom, NeoSeries, NeoShare, NeoTexts, NeoThermostatMode, NeoUptimeState, NeoZone } from 'neo-core';`;
+export type { NeoAlert, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoUptimeState, NeoZone } from 'neo-core';`;
 
 function write(target, files) {
   const dir = new URL(`${target}/src/`, root);
@@ -136,7 +140,7 @@ function model(element) {
 ${m.properties.map((name) => `      case '${name}': this.${name}Change.emit(this.element.${name}); break;`).join('\n')}
     }`
     : `    if (event.target !== this.element) return;
-    this.${first}Change.emit(this.element.${first});${m.form ? `
+${m.properties.map((name) => `    this.${name}Change.emit(this.element.${name});`).join('\n')}${m.form ? `
     this.changed(this.element.${first});` : ''}`;
   // A device reports every change twice, as input and change. Two-way binding needs the first only.
   const events = m.detail ? ['input'] : m.events;

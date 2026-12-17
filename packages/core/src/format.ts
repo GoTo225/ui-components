@@ -1,5 +1,5 @@
 /** The language around an element, also across shadow roots. */
-function localeOf(element: Element): string | undefined {
+export function localeOf(element: Element): string | undefined {
   let at: Element | null = element;
   while (at) {
     const found: Element | null = at.closest('[lang]');

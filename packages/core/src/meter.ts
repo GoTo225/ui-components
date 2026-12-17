@@ -56,6 +56,7 @@ export class NeoMeter extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     setRole(this, 'meter');
+    this.#resize.observe(this);
   }
 
   protected override updated(): void {
@@ -65,9 +66,21 @@ export class NeoMeter extends LitElement {
     setAttr(this, 'aria-valuenow', String(clamp(this.value, this.min, this.max)));
     const mark = this.mark !== undefined && this.markLabel ? `, ${this.markLabel}: ${format(this, this.mark, this.unit, this.digits)}` : '';
     setAttr(this, 'aria-valuetext', format(this, this.value, this.unit, this.digits) + mark);
-    // Centres the words under the line without running over the edges.
+    this.#centre();
+  }
+
+  /** Centres the words under the line without running over the edges. */
+  #centre(): void {
     const say = this.renderRoot.querySelector<HTMLElement>('.say span');
     say?.style.setProperty('--half', `${say.offsetWidth / 2}px`);
+  }
+
+  // It may be drawn before it is visible, and has no width until then.
+  #resize = new ResizeObserver(() => requestAnimationFrame(() => this.#centre()));
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#resize.disconnect();
   }
 
   #part(value: number): number {

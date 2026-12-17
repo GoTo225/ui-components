@@ -43,8 +43,8 @@ export function ticksFor(low: number, high: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));
 }
 
-/** Base for charts with an axis: legend, grid, tooltip, keys, and the same numbers as a table. */
-export abstract class NeoChart extends LitElement {
+/** Base for everything with two axes: grid, tooltip and keys. */
+export abstract class NeoPlot extends LitElement {
   static override styles: CSSResultGroup = [base, innerFocus, glass, hiddenText, css`
     :host { --axis: 38px; position: relative; display: block; min-width: 0; color: var(--neo-ink); font-size: 14px; line-height: 20px; }
     .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
@@ -108,12 +108,6 @@ export abstract class NeoChart extends LitElement {
   /** What the chart shows. Read out, not shown. */
   @property() label = '';
 
-  /** The data: a list of { name, values }. As an attribute it is JSON. */
-  @property({ type: Array }) series: NeoSeries[] = [];
-
-  /** The names along the bottom, one for each value. As an attribute it is JSON. */
-  @property({ type: Array }) labels: string[] = [];
-
   /** Goes behind each value, for example "kWh". */
   @property() unit = '';
 
@@ -123,7 +117,6 @@ export abstract class NeoChart extends LitElement {
   /** Shows the numbers as a table instead. */
   @property({ type: Boolean }) table = false;
 
-  @state() protected hiddenNames: ReadonlySet<string> = new Set();
   @state() protected active = -1;
   @state() protected width = 0;
   @state() protected height = 0;
@@ -152,6 +145,87 @@ export abstract class NeoChart extends LitElement {
     this.#placeTip();
   }
 
+  protected say(value: number | null | undefined): string {
+    return value == null ? texts.noValue : format(this, value, this.unit, this.digits);
+  }
+
+  /** How many places can be pointed at. */
+  protected abstract get count(): number;
+  /** Where place number i sits from left to right, from 0 to 1. */
+  protected abstract position(i: number): number;
+  /** Which place is meant by this point, both from 0 to 1. -1 is none. */
+  protected abstract nearest(x: number, y: number): number;
+  /** The words along the bottom. */
+  protected abstract get below(): { at: number; text: string }[];
+  protected abstract tipTitle(i: number): string | number;
+  protected abstract tipRows(i: number): TemplateResult[];
+
+  #point(event: PointerEvent): void {
+    const box = (event.currentTarget as Element).getBoundingClientRect();
+    this.active = clamp(this.nearest((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height), -1, this.count - 1);
+  }
+
+  #leave(event: PointerEvent): void {
+    // After a tap the tooltip stays, as there is no pointer to keep it open.
+    if (event.pointerType !== 'touch') this.active = -1;
+  }
+
+  #key(event: KeyboardEvent): void {
+    if (event.key === 'Escape') { this.active = -1; return; }
+    const last = this.count - 1;
+    const next = { ArrowRight: this.active + 1, ArrowLeft: this.active < 0 ? last : this.active - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    this.active = clamp(next, -1, last);
+  }
+
+  #placeTip(): void {
+    const tip = this.renderRoot.querySelector<HTMLElement>('.tip');
+    if (!tip || this.active < 0) return;
+    const room = tip.parentElement!.clientWidth;
+    const at = this.position(this.active) * room;
+    const left = at + 18 + tip.offsetWidth <= room ? at + 18 : at - 18 - tip.offsetWidth;
+    tip.style.left = `${clamp(left, 0, Math.max(0, room - tip.offsetWidth))}px`;
+  }
+
+  protected frame(ticks: number[], marks: unknown, extra: unknown = nothing, end = '0px') {
+    const low = ticks[0]!;
+    const high = ticks.at(-1)!;
+    const i = this.active < this.count ? this.active : -1;
+    const widest = Math.max(...ticks.map((tick) => format(this, tick).length)) * 8 + 14;
+    return html`<div class="area" style=${styleMap({ '--end': end, '--axis': `${Math.max(38, widest)}px` })}>
+      ${ticks.map((tick) => {
+        const top = `${(high - tick) / (high - low) * 100}%`;
+        return html`<span class="grid ${tick === 0 || (tick === low && low > 0) ? 'zero' : ''}" style=${styleMap({ top })}></span><span class="y" aria-hidden="true" style=${styleMap({ top })}>${format(this, tick)}</span>`;
+      })}
+      ${this.below.map(({ at, text }) => html`<span class="x" aria-hidden="true" style=${styleMap({ left: `${at * 100}%` })}>${text}</span>`)}
+      <div class="plot" tabindex="0" role="group" aria-label=${this.label || texts.category}
+        @pointermove=${this.#point} @pointerdown=${this.#point} @pointerleave=${this.#leave} @keydown=${this.#key} @blur=${() => { this.active = -1; }}>${marks}</div>
+      ${extra}
+      <div class="tip glass ${i >= 0 ? 'show' : ''}" role="status">${i >= 0 ? html`<strong>${this.tipTitle(i)}</strong>${this.tipRows(i)}` : nothing}</div>
+    </div>`;
+  }
+
+  /** The numbers as a table: shown, or for screen readers only. */
+  protected sheet(head: string[], rows: (string | number)[][]) {
+    const table = html`<table>
+      <thead><tr>${head.map((name) => html`<th scope="col">${name}</th>`)}</tr></thead>
+      <tbody>${rows.map(([first, ...rest]) => html`<tr><th scope="row">${first}</th>${rest.map((cell) => html`<td>${cell}</td>`)}</tr>`)}</tbody>
+    </table>`;
+    return this.table ? html`<div class="scroll" tabindex="0" role="group" aria-label=${this.label || texts.category}>${table}</div>` : html`<div class="sr">${table}</div>`;
+  }
+}
+
+/** Base for charts made of series: one value of each for every label. */
+export abstract class NeoChart extends NeoPlot {
+  /** The data: a list of { name, values }. As an attribute it is JSON. */
+  @property({ type: Array }) series: NeoSeries[] = [];
+
+  /** The names along the bottom, one for each value. As an attribute it is JSON. */
+  @property({ type: Array }) labels: string[] = [];
+
+  @state() protected hiddenNames: ReadonlySet<string> = new Set();
+
   /** The series with their fixed colours. Hiding one must not recolour the others. */
   protected get all(): (NeoSeries & { color: string; shown: boolean })[] {
     return this.series.map((one, i) => ({ ...one, color: seriesColor(i, one.color), shown: !this.hiddenNames.has(one.name) }));
@@ -159,10 +233,6 @@ export abstract class NeoChart extends LitElement {
 
   protected get count(): number {
     return Math.max(0, this.labels.length, ...this.series.map((one) => one.values.length));
-  }
-
-  protected say(value: number | null | undefined): string {
-    return value == null ? texts.noValue : format(this, value, this.unit, this.digits);
   }
 
   #toggle(name: string): void {
@@ -178,75 +248,22 @@ export abstract class NeoChart extends LitElement {
       @click=${() => this.#toggle(one.name)}><span class="key"></span>${one.name}</button>`)}</div>`;
   }
 
-  /** Where value number i sits, from 0 to 1. */
-  protected abstract position(i: number): number;
-  /** Which value is at this place, from 0 to 1. */
-  protected abstract nearest(part: number): number;
-
-  #point(event: PointerEvent): void {
-    const box = (event.currentTarget as Element).getBoundingClientRect();
-    this.active = clamp(this.nearest((event.clientX - box.left) / box.width), -1, this.count - 1);
+  protected get below(): { at: number; text: string }[] {
+    // Every how many labels one fits.
+    const room = Math.max(1, this.width - 38) / Math.max(1, this.count);
+    const longest = Math.max(0, ...this.labels.map((label) => label.length)) * 8 + 12;
+    const every = Math.max(1, Math.ceil(longest / room));
+    return this.labels.map((text, n) => ({ at: this.position(n), text })).filter((_, n) => !(n % every));
   }
 
-  #leave(event: PointerEvent): void {
-    // After a tap the tooltip stays, as there is no pointer to keep it open.
-    if (event.pointerType !== 'touch') this.active = -1;
-  }
-
-  #key(event: KeyboardEvent): void {
-    if (event.key === 'Escape') { this.active = -1; return; }
-    const last = this.count - 1;
-    const next = { ArrowRight: this.active + 1, ArrowLeft: this.active < 0 ? last : this.active - 1, Home: 0, End: last }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    this.active = clamp(next, 0, last);
-  }
-
-  #placeTip(): void {
-    const tip = this.renderRoot.querySelector<HTMLElement>('.tip');
-    if (!tip || this.active < 0) return;
-    const room = tip.parentElement!.clientWidth;
-    const at = this.position(this.active) * room;
-    const left = at + 18 + tip.offsetWidth <= room ? at + 18 : at - 18 - tip.offsetWidth;
-    tip.style.left = `${clamp(left, 0, Math.max(0, room - tip.offsetWidth))}px`;
-  }
+  protected tipTitle(i: number): string | number { return this.labels[i] ?? i + 1; }
 
   protected tipRows(i: number): TemplateResult[] {
     return this.all.filter((one) => one.shown).map((one) => html`<div style=${styleMap({ '--c': one.color })}>
       ${this.series.length > 1 ? html`<span class="key"></span>` : nothing}<span>${one.name}</span><b>${this.say(one.values[i])}</b></div>`);
   }
 
-  /** Every how many labels one fits. */
-  get #every(): number {
-    const room = Math.max(1, this.width - 38) / Math.max(1, this.count);
-    const longest = Math.max(0, ...this.labels.map((label) => label.length)) * 8 + 12;
-    return Math.max(1, Math.ceil(longest / room));
-  }
-
-  protected frame(ticks: number[], marks: unknown, extra: unknown = nothing, end = '0px') {
-    const low = ticks[0]!;
-    const high = ticks.at(-1)!;
-    const every = this.#every;
-    const i = this.active;
-    const widest = Math.max(...ticks.map((tick) => format(this, tick).length)) * 8 + 14;
-    return html`<div class="area" style=${styleMap({ '--end': end, '--axis': `${Math.max(38, widest)}px` })}>
-      ${ticks.map((tick) => {
-        const top = `${(high - tick) / (high - low) * 100}%`;
-        return html`<span class="grid ${tick === 0 || (tick === low && low > 0) ? 'zero' : ''}" style=${styleMap({ top })}></span><span class="y" aria-hidden="true" style=${styleMap({ top })}>${format(this, tick)}</span>`;
-      })}
-      ${this.labels.map((label, n) => n % every ? nothing : html`<span class="x" aria-hidden="true" style=${styleMap({ left: `${this.position(n) * 100}%` })}>${label}</span>`)}
-      <div class="plot" tabindex="0" role="group" aria-label=${this.label || texts.category}
-        @pointermove=${this.#point} @pointerdown=${this.#point} @pointerleave=${this.#leave} @keydown=${this.#key} @blur=${() => { this.active = -1; }}>${marks}</div>
-      ${extra}
-      <div class="tip glass ${i >= 0 ? 'show' : ''}" role="status">${i >= 0 ? html`<strong>${this.labels[i] ?? i + 1}</strong>${this.tipRows(i)}` : nothing}</div>
-    </div>`;
-  }
-
   protected numbers() {
-    const table = html`<table>
-      <thead><tr><th scope="col">${texts.category}</th>${this.series.map((one) => html`<th scope="col">${one.name}</th>`)}</tr></thead>
-      <tbody>${Array.from({ length: this.count }, (_, i) => html`<tr><th scope="row">${this.labels[i] ?? i + 1}</th>${this.series.map((one) => html`<td>${this.say(one.values[i])}</td>`)}</tr>`)}</tbody>
-    </table>`;
-    return this.table ? html`<div class="scroll" tabindex="0" role="group" aria-label=${this.label || texts.category}>${table}</div>` : html`<div class="sr">${table}</div>`;
+    return this.sheet([texts.category, ...this.series.map((one) => one.name)], Array.from({ length: this.count }, (_, i) => [this.tipTitle(i), ...this.series.map((one) => this.say(one.values[i]))]));
   }
 }

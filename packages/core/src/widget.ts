@@ -18,7 +18,7 @@ import { texts } from './texts.js';
 export class NeoWidget extends LitElement {
   static override styles = [base, card, css`
     :host { display: flex; flex-direction: column; gap: 12px; }
-    header { display: flex; align-items: flex-start; gap: 12px; }
+    .head { display: flex; align-items: flex-start; gap: 12px; }
     .names { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
     .heading { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
     .note { color: var(--neo-muted); font-size: 14px; }
@@ -81,13 +81,13 @@ export class NeoWidget extends LitElement {
 
   protected override render() {
     return html`
-      <header>
+      <div class="head">
         <div class="names">
           ${this.heading ? html`<div class="heading" role="heading" aria-level=${this.level}>${this.heading}</div>` : nothing}
           ${this.note ? html`<div class="note">${this.note}</div>` : nothing}
         </div>
         <slot name="actions"></slot>
-      </header>
+      </div>
       <div class="body">${this.#body()}</div>`;
   }
 }

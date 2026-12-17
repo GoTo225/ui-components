@@ -17,6 +17,15 @@ export { NeoLineChart } from './line-chart.js';
 export { NeoDonut, type NeoShare } from './donut.js';
 export { NeoHeatmap } from './heatmap.js';
 export { NeoUptime, type NeoUptimeState } from './uptime.js';
+export { NeoScatter, type NeoPoint } from './scatter.js';
+export { NeoTreemap } from './treemap.js';
+export { NeoSpanChart, type NeoSpan } from './span-chart.js';
+export { NeoMultiples } from './multiples.js';
+export { NeoDateRange, type NeoDatePreset } from './date-range.js';
+export { NeoFilterBar, type NeoFilter } from './filter-bar.js';
+export { NeoLog, type NeoLogEntry } from './log.js';
+export { NeoAlerts, type NeoAlert, type NeoAlertDetail } from './alerts.js';
+export { NeoBoard, type NeoPlace } from './board.js';
 export type { NeoSeries } from './chart.js';
 
 // Smart home

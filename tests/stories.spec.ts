@@ -17,7 +17,7 @@ for (const theme of ['Light', 'Dark']) {
     for (const { id } of stories) {
       await test.step(id, async () => {
         await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
-        const component = page.locator('#storybook-root').locator('neo-button, neo-switch, neo-menu, div[style] > *').first();
+        const component = page.locator('#storybook-root').locator('neo-button, neo-switch, neo-menu, neo-board, div[style] > *').first();
         await expect(component).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
         const trigger = page.locator('#storybook-root neo-menu [slot=trigger]').first();

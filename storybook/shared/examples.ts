@@ -1,4 +1,4 @@
-import type { NeoLightColor, NeoOption, NeoRoom, NeoSeries, NeoShare, NeoUptimeState, NeoZone } from 'neo-core';
+import type { NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoUptimeState, NeoZone } from 'neo-core';
 
 export const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -43,3 +43,27 @@ export const actions: NeoOption[] = [{ value: 'evening', label: 'Blinds down, li
 
 /** Stands in for the picture of a camera. */
 export const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><path fill="#5A3F86" d="M0 0h600v400H0z"/><path fill="#F0805A" d="M0 190h600v140H0z"/><circle cx="300" cy="180" r="60" fill="#FFD27A"/><path fill="#8E4A7E" d="M0 250l110-90 120 100 130-110 120 100 120-70v150H0z"/><path fill="#B4566F" d="M0 310h600v90H0z"/></svg>')}`;
+
+export const weather: NeoPoint[] = [[-4, 6.3], [-3.2, 6], [-2, 5.4], [-0.5, 5.2], [0.4, 4.8], [1.5, 4.9], [2.6, 4.1], [3, 4.7], [4.1, 4.6], [5.2, 4.2], [6, 3.9], [7.6, 3.2], [8.8, 3.3], [10.2, 2.9], [11.3, 2.1]]
+  .map(([x, y], i) => ({ x: x!, y: y!, label: `${i + 1} December` }));
+
+export const users: NeoShare[] = [{ name: 'Radiators', value: 26.5 }, { name: 'Boiler', value: 9.8 }, { name: 'Kitchen', value: 5 }, { name: 'Other', value: 3.5 }];
+
+export const spans: NeoSpan[] = [{ name: 'Living room', low: 18.2, high: 22.4, value: 21.5 }, { name: 'Kitchen', low: 17.5, high: 21.6, value: 21 }, { name: 'Bathroom', low: 19, high: 23.6, value: 23 }, { name: 'Study', low: 15.4, high: 20.1, value: 19 }];
+
+export const roomsDay: NeoSeries[] = [['Living room', 20.6], ['Kitchen', 19.9], ['Bathroom', 21.8], ['Study', 18.2]].map(([name, middle]) => ({
+  name: name as string,
+  values: Array.from({ length: 24 }, (_, i) => Math.round(((middle as number) + Math.sin((i - 8) / 24 * 2 * Math.PI) * 1.1) * 10) / 10),
+}));
+
+export const filters: NeoFilter[] = [{ value: 'kitchen', name: 'Room', label: 'Kitchen' }, { value: 'study', name: 'Room', label: 'Study' }, { value: 'offline', name: 'Status', label: 'Offline' }, { value: 'upstairs', name: 'Floor', label: 'Upstairs' }];
+
+export const entries: NeoLogEntry[] = [['07:08:16', 'Hall motion seen'], ['07:07:29', 'Boiler off'], ['07:06:42', 'Boiler on'], ['07:05:55', 'Kitchen reached 21°'], ['07:05:08', 'Window closed'], ['07:04:21', 'Study radiator is offline'], ['07:03:34', 'Light off upstairs'], ['07:02:47', 'Front door locked']]
+  .map(([time, text], i) => ({ time: time!, text: text!, alert: i === 5 }));
+
+export const alerts: NeoAlert[] = [
+  { value: 'window', heading: 'Bathroom window is open', note: 'For 14 minutes, heating is on', action: 'Pause heating' },
+  { value: 'filter', heading: 'Time for a new filter', note: 'Air purifier, bedroom', mild: true },
+];
+
+export const layout: NeoPlace[] = [{ key: 'energy', span: 4 }, { key: 'cost', span: 4 }, { key: 'indoor', span: 4 }, { key: 'rooms', span: 12 }];

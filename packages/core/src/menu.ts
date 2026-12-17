@@ -1,6 +1,7 @@
 import { LitElement, css, html, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { define } from './define.js';
+import { floating, place } from './float.js';
 import { NeoMenuItem } from './menu-item.js';
 import { base, glass } from './styles.js';
 
@@ -8,9 +9,6 @@ export interface NeoSelectDetail {
   value: string;
   item: NeoMenuItem;
 }
-
-const GAP = 8;
-const MARGIN = 8;
 
 /**
  * A list of actions that opens from a button. It floats, so it is made of glass.
@@ -23,43 +21,9 @@ const MARGIN = 8;
  * @fires {CustomEvent<void>} neo-close - The menu closed
  */
 export class NeoMenu extends LitElement {
-  static override styles = [base, glass, css`
+  static override styles = [base, glass, floating, css`
     :host { display: inline-flex; }
-    .panel {
-      position: fixed;
-      inset: auto;
-      flex-direction: column;
-      gap: 4px;
-      margin: 0;
-      border: 0;
-      min-width: 190px;
-      max-width: min(320px, calc(100vw - 16px));
-      padding: 10px;
-      overflow: auto;
-      overscroll-behavior: contain;
-      outline: none;
-      opacity: 0;
-      transform: translateY(var(--from, -8px)) scale(.97);
-      pointer-events: none;
-      transition:
-        opacity var(--neo-close) var(--neo-ease),
-        transform var(--neo-close) var(--neo-ease),
-        display var(--neo-close) allow-discrete,
-        overlay var(--neo-close) allow-discrete;
-    }
-    .panel:popover-open {
-      display: flex;
-      opacity: 1;
-      transform: none;
-      pointer-events: auto;
-      transition-duration: var(--neo-open);
-    }
-    @starting-style {
-      .panel:popover-open {
-        opacity: 0;
-        transform: translateY(var(--from, -8px)) scale(.97);
-      }
-    }
+    .panel { gap: 4px; min-width: 190px; max-width: min(320px, calc(100vw - 16px)); padding: 10px; }
     ::slotted(hr) {
       flex: none;
       width: auto;
@@ -128,27 +92,7 @@ export class NeoMenu extends LitElement {
   }
 
   #place = (): void => {
-    const anchor = (this.#trigger ?? this).getBoundingClientRect();
-    const { panel } = this;
-    const width = document.documentElement.clientWidth;
-    const height = window.innerHeight;
-    if (anchor.bottom < 0 || anchor.top > height) {
-      this.open = false;
-      return;
-    }
-    panel.style.maxHeight = '';
-    const below = height - anchor.bottom - GAP - MARGIN;
-    const above = anchor.top - GAP - MARGIN;
-    const up = panel.offsetHeight > below && above > below;
-    panel.style.maxHeight = `${Math.max(up ? above : below, 96)}px`;
-
-    const rtl = getComputedStyle(this).direction === 'rtl';
-    const atRight = (this.align === 'end') !== rtl;
-    const left = atRight ? anchor.right - panel.offsetWidth : anchor.left;
-    panel.style.left = `${Math.max(MARGIN, Math.min(left, width - panel.offsetWidth - MARGIN))}px`;
-    panel.style.top = `${up ? anchor.top - GAP - panel.offsetHeight : anchor.bottom + GAP}px`;
-    panel.style.transformOrigin = `${atRight ? 'calc(100% - 30px)' : '30px'} ${up ? '100%' : '0'}`;
-    panel.style.setProperty('--from', up ? '8px' : '-8px');
+    if (!place(this.panel, this.#trigger ?? this, this.align)) this.open = false;
   };
 
   #onScroll = (event: Event): void => {

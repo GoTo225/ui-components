@@ -1,7 +1,7 @@
 import 'neo-tokens/tokens.css';
 import '../../storybook/shared/page.css';
 import 'neo-core';
-import type { NeoBarChart, NeoSegmented, NeoSwitch, NeoUptimeState, NeoWidget } from 'neo-core';
+import type { NeoAlerts, NeoBarChart, NeoBoard, NeoLog, NeoLogEntry, NeoMultiples, NeoScatter, NeoSegmented, NeoSwitch, NeoUptimeState, NeoWidget } from 'neo-core';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -72,6 +72,39 @@ for (const [label, down] of [['Hub', []], ['Kitchen sensor', [12]], ['Study radi
   get('uptime').append(uptime);
 }
 
+get('edit').addEventListener('click', (event) => {
+  const board = get<NeoBoard>('board');
+  board.editing = !board.editing;
+  (event.currentTarget as HTMLElement).textContent = board.editing ? 'Done' : 'Edit layout';
+});
+
+get<NeoScatter>('weather').points = Array.from({ length: 31 }, (_, i) => {
+  const x = round(-4 + 16 * noise(i, 4));
+  return { x: Math.round(x * 10) / 10, y: round(Math.max(.4, 4.6 - x * .25 + noise(i, 5))), label: `${i + 1} December` };
+});
+
+get<NeoMultiples>('small').series = [['Living room', 20.6], ['Kitchen', 19.9], ['Bathroom', 21.8], ['Study', 18.2]].map(([name, middle], k) => ({
+  name: name as string,
+  values: Array.from({ length: 24 }, (_, i) => round((middle as number) + Math.sin((i - 8) / 24 * 2 * Math.PI) * 1.1 + noise(i, k) * .4)),
+}));
+
+const alerts = get<NeoAlerts>('alerts');
+alerts.alerts = [
+  { value: 'window', heading: 'Bathroom window is open', note: 'For 14 minutes, heating is on', action: 'Pause heating' },
+  { value: 'radiator', heading: 'Study radiator is offline', note: 'Battery at 9 %', action: 'Remind me tonight' },
+];
+alerts.addEventListener('neo-action', (event) => {
+  alerts.alerts = alerts.alerts.filter((one) => one.value !== event.detail.value);
+  (alerts.parentElement as NeoWidget).note = alerts.alerts.length === 1 ? '1 thing' : 'All settled';
+});
+
+const log = get<NeoLog>('log');
+const happened = ['Hall motion seen', 'Boiler off', 'Boiler on', 'Kitchen reached 21°', 'Window closed', 'Light off upstairs', 'Front door locked', 'Robot back at the dock'];
+const entry = (i: number): NeoLogEntry => ({ time: new Date(Date.UTC(2026, 11, 15, 7, 8, 16) + i * 47_000).toISOString().slice(11, 19), text: happened[(i % 8 + 8) % 8]! });
+let newest = 0;
+log.entries = [...Array.from({ length: 13 }, (_, i) => entry(-i)), { time: '06:51:02', text: 'Study radiator is offline', alert: true }];
+setInterval(() => { if (log.following) log.entries = [entry(++newest), ...log.entries].slice(0, 100); }, 4000);
+
 get<NeoWidget>('broken').addEventListener('neo-retry', (event) => {
   const widget = event.currentTarget as NeoWidget;
   widget.state = 'loading';
@@ -83,4 +116,5 @@ get<NeoWidget>('broken').addEventListener('neo-retry', (event) => {
 
 declare global {
   interface DocumentEventMap { 'neo-select': CustomEvent<{ value: string }> }
+  interface HTMLElementEventMap { 'neo-action': CustomEvent<{ value: string }> }
 }

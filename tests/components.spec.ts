@@ -352,6 +352,195 @@ test.describe('dashboard', () => {
   });
 });
 
+test.describe('dashboard tools', () => {
+  test.beforeEach(({ page }) => page.goto('/dashboard.html'));
+
+  /** The widgets in the order people see them. */
+  const order = (page: Page) => page.locator('#board').evaluate((board) => [...board.shadowRoot!.querySelectorAll<HTMLElement>('.cell')].map((cell) => cell.dataset['key']!));
+  const watch = (page: Page, id: string) => page.locator(`#${id}`).evaluate((element) => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    for (const type of ['input', 'change']) element.addEventListener(type, () => seen.push(type));
+  });
+  const seen = (page: Page) => page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+
+  test('a time span is chosen by two taps', async ({ page }) => {
+    await watch(page, 'dates');
+    const dates = page.locator('#dates');
+    const button = dates.getByRole('button', { name: 'December 9 – 15' });
+    await button.click();
+    await expect(dates.getByRole('button', { name: 'Wednesday, December 9, 2026' })).toBeFocused();
+    await expect(dates.locator('[aria-selected=true]')).toHaveCount(7);
+    await dates.getByRole('button', { name: 'Previous month' }).click();
+    await expect(dates.getByText('November 2026')).toBeVisible();
+    // Backwards is fine too.
+    await dates.getByRole('button', { name: /November 20, / }).click();
+    await dates.getByRole('button', { name: /November 3, / }).click();
+    const after = dates.getByRole('button', { name: 'November 3 – 20' });
+    await expect(after).toBeFocused();
+    await expect(dates.getByRole('dialog')).toBeHidden();
+    expect(await seen(page)).toEqual(['input', 'change']);
+    await after.click();
+    await after.click();
+    await expect(dates.getByRole('dialog')).toBeHidden();
+  });
+
+  test('the calendar works with keys and keeps to its limits', async ({ page }) => {
+    const dates = page.locator('#dates');
+    await dates.getByRole('button').first().press('Enter');
+    await expect(dates.getByRole('button', { name: /December 9, / })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('End');
+    await expect(dates.getByRole('button', { name: /December 19, / })).toBeFocused();
+    await expect(dates.locator('[aria-selected=true]')).toHaveCount(4);
+    await page.keyboard.press('PageDown');
+    await expect(dates.getByText('December 2026')).toBeVisible();
+    await expect(dates.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    await page.keyboard.press('Space');
+    await expect(dates.getByRole('button', { name: 'December 16 – 19' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('Escape');
+    await expect(dates.getByRole('dialog')).toBeHidden();
+    await expect(dates).toHaveJSProperty('start', '2026-12-16');
+  });
+
+  test('the week starts as it does in the language of the page', async ({ page }) => {
+    await page.evaluate(() => { document.documentElement.lang = 'de'; });
+    const dates = page.locator('#dates');
+    await dates.evaluate((element) => { (element as HTMLElement & { start: string }).start = '2026-12-07'; });
+    await dates.getByRole('button', { name: /7\.\s?–\s?15\. Dezember/ }).click();
+    await expect(dates.getByRole('columnheader').first()).toHaveText(/^Mo/);
+  });
+
+  test('filters are removed, added and cleared', async ({ page }) => {
+    await watch(page, 'filters');
+    const bar = page.locator('#filters');
+    await bar.getByRole('button', { name: 'Remove Room: Kitchen' }).click();
+    await expect(bar.getByRole('button', { name: 'Remove Status: Offline' })).toBeFocused();
+    await bar.getByRole('button', { name: 'Filter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Floor: Upstairs' }).click();
+    await expect(bar).toHaveJSProperty('active', ['offline', 'upstairs']);
+    await bar.getByRole('button', { name: 'Clear all' }).click();
+    await expect(bar).toHaveJSProperty('active', []);
+    await expect(bar.getByRole('button', { name: 'Filter', exact: true })).toBeFocused();
+    expect(await seen(page)).toEqual(['input', 'change', 'input', 'change', 'input', 'change']);
+  });
+
+  test('a scatter plot finds the nearest dot', async ({ page }) => {
+    const chart = page.locator('#weather');
+    await chart.scrollIntoViewIfNeeded();
+    const dot = (await chart.locator('.dot').nth(4).boundingBox())!;
+    await page.mouse.move(dot.x + dot.width / 2 + 1, dot.y + dot.height / 2);
+    await expect(chart.locator('.tip')).toContainText('December');
+    await expect(chart.locator('.dot').nth(4)).toHaveClass(/on/);
+    await chart.locator('.plot').focus();
+    await page.keyboard.press('End');
+    await expect(chart.locator('.dot').last()).toHaveClass(/on/);
+    await chart.evaluate((element) => { (element as HTMLElement & { table: boolean }).table = true; });
+    await expect(chart.getByRole('row')).toHaveCount(32);
+  });
+
+  test('a treemap fills its box with matching areas', async ({ page }) => {
+    const map = page.locator('neo-treemap');
+    await expect(map.getByRole('listitem')).toHaveCount(4);
+    const areas = await map.getByRole('listitem').evaluateAll((tiles) => tiles.map((tile) => tile.getBoundingClientRect()).map((box) => box.width * box.height));
+    const all = areas.reduce((a, b) => a + b, 0);
+    [26.5, 9.8, 5, 3.5].forEach((value, i) => expect(areas[i]! / all).toBeCloseTo(value / 44.8, 2));
+  });
+
+  test('the log follows until someone scrolls, then keeps the place', async ({ page }) => {
+    const log = page.locator('#log');
+    const list = log.getByRole('log');
+    await list.scrollIntoViewIfNeeded();
+    await list.evaluate((element) => { element.scrollTop = 120; });
+    await expect(log.getByRole('switch', { name: 'Follow live' })).not.toBeChecked();
+    const before = await list.evaluate((element) => element.scrollTop);
+    const add = () => log.evaluate((element) => {
+      const it = element as HTMLElement & { entries: object[] };
+      it.entries = [{ time: '09:00:00', text: 'Something new' }, ...it.entries];
+    });
+    await add();
+    await expect(log.getByText('Something new')).toBeAttached();
+    expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(before + 20);
+    await log.getByRole('switch').click();
+    await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBe(0);
+  });
+
+  test('what needs attention can be settled', async ({ page }) => {
+    const list = page.locator('#alerts');
+    await list.getByRole('button', { name: 'Pause heating' }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await list.getByRole('button', { name: 'Remind me tonight' }).click();
+    await expect(list.getByText('Nothing needs you right now')).toBeVisible();
+  });
+
+  test('widgets are moved by dragging', async ({ page }) => {
+    await page.getByRole('button', { name: 'Edit layout' }).click();
+    await watch(page, 'board');
+    const handle = async (name: string) => (await page.getByRole('button', { name: `Move ${name}` }).boundingBox())!;
+    const grab = async () => {
+      const [from, to] = [await handle('Energy'), await handle('Indoor temperature')];
+      await page.mouse.move(from.x + 24, from.y + 24);
+      await page.mouse.down();
+      await page.mouse.move(to.x + 24, to.y + 20, { steps: 10 });
+    };
+    await grab();
+    expect((await order(page)).slice(0, 4)).toEqual(['cost', 'indoor', 'energy', 'goal']);
+    // Down into a taller row and back: the handle stays under the pointer.
+    const start = await handle('Energy');
+    await page.mouse.move(start.x + 24, start.y + 124, { steps: 5 });
+    const now = await handle('Energy');
+    expect(Math.abs(now.y - start.y - 100)).toBeLessThan(8);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    expect((await order(page)).slice(0, 4)).toEqual(['energy', 'cost', 'indoor', 'goal']);
+    expect(await seen(page)).not.toContain('change');
+    // Gliding back must be over, or the handles are somewhere else.
+    await page.waitForTimeout(350);
+    await grab();
+    await page.mouse.up();
+    expect((await order(page)).slice(0, 4)).toEqual(['cost', 'indoor', 'energy', 'goal']);
+    expect((await seen(page)).filter((type) => type === 'change')).toHaveLength(1);
+    expect(await page.locator('#board').evaluate((board) => (board as HTMLElement & { layout: { key: string }[] }).layout[0]!.key)).toBe('cost');
+  });
+
+  test('widgets are moved and resized with keys, and do nothing else meanwhile', async ({ page }) => {
+    const board = page.locator('#board');
+    await page.getByRole('button', { name: 'Edit layout' }).click();
+    const move = board.getByRole('button', { name: 'Move Energy' });
+    await move.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(move).toBeFocused();
+    await expect(board.getByText('Energy, place 2 of 18')).toBeAttached();
+    await page.keyboard.press('ArrowRight');
+    expect((await order(page)).slice(0, 3)).toEqual(['cost', 'indoor', 'energy']);
+    const width = () => board.locator('[data-key=energy].cell').evaluate((cell) => (cell as HTMLElement).offsetWidth);
+    const before = await width();
+    await board.getByRole('button', { name: 'Make Energy wider' }).click();
+    await expect.poll(width).toBeGreaterThan(before);
+    const takesFocus = () => page.locator('neo-button[aria-label="More about consumption"]').evaluate((button: HTMLElement) => { button.focus(); return document.activeElement === button; });
+    expect(await takesFocus()).toBe(false);
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(move).toHaveCount(0);
+    expect(await takesFocus()).toBe(true);
+  });
+
+  test('the board takes widgets that come and go', async ({ page }) => {
+    const board = page.locator('#board');
+    await board.evaluate((element) => {
+      element.querySelector('[data-key=cost]')!.remove();
+      element.insertAdjacentHTML('afterbegin', '<neo-widget data-key="new" heading="New one"></neo-widget>');
+    });
+    await expect(page.getByText('New one')).toBeVisible();
+    expect(await order(page)).toHaveLength(18);
+    expect((await order(page)).slice(0, 2)).toEqual(['new', 'energy']);
+    await board.evaluate((element) => { (element as HTMLElement & { layout: object[] }).layout = [{ key: 'gone', span: 4 }, { key: 'goal', span: 6 }]; });
+    await expect.poll(async () => (await order(page)).slice(0, 2)).toEqual(['goal', 'new']);
+  });
+});
+
 test('numbers follow the language of the page, words can be changed', async ({ page }) => {
   await page.goto('/dashboard.html');
   await page.evaluate(() => {

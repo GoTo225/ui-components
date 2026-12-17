@@ -4,9 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 // For React and Angular that page is a story, so Storybook has to be built first: pnpm build.
 const story = '/iframe.html?id=overview--all-together&viewMode=story';
 const apps = {
-  web: { port: 4301, dir: 'examples/web/dist', page: '/' },
-  react: { port: 4302, dir: 'storybook/react/dist', page: story },
-  angular: { port: 4303, dir: 'storybook/angular/dist', page: story },
+  web: { port: 4731, dir: 'examples/web/dist', page: '/' },
+  react: { port: 4732, dir: 'storybook/react/dist', page: story },
+  angular: { port: 4733, dir: 'storybook/angular/dist', page: story },
 };
 const browsers = {
   chromium: devices['Desktop Chrome'],
@@ -31,6 +31,7 @@ export default defineConfig({
   webServer: Object.values(apps).map(({ port, dir }) => ({
     command: `pnpm exec vite preview ${dir} --outDir . --port ${port} --strictPort`,
     port,
-    reuseExistingServer: !process.env.CI,
+    // Never test whatever else happens to run on this port.
+    reuseExistingServer: false,
   })),
 });

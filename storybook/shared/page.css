@@ -38,6 +38,7 @@ main.wide { max-width: 1280px; }
 .wide > h2 { margin-bottom: -16px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .bar neo-segmented { flex: 0 1 330px; }
+.bar .end { display: flex; flex-wrap: wrap; gap: 16px; margin-inline-start: auto; }
 .wide .stack { align-items: stretch; gap: 22px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 28px; }
 .split { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 28px; }

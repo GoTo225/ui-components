@@ -13,34 +13,33 @@
     </header>
     <div class="bar">
       <neo-segmented id="range" label="Time span" value="Week" options='["Day","Week","Month"]'></neo-segmented>
-      <neo-button id="table">Show numbers</neo-button>
+      <neo-date-range id="dates" start="2026-12-09" end="2026-12-15" max="2026-12-31"></neo-date-range>
+      <span class="end"><neo-button id="table">Show numbers</neo-button><neo-button id="edit">Edit layout</neo-button></span>
     </div>
+    <neo-filter-bar id="filters" active='["kitchen","offline"]' filters='[{"value":"kitchen","name":"Room","label":"Kitchen"},{"value":"study","name":"Room","label":"Study"},{"value":"offline","name":"Status","label":"Offline"},{"value":"upstairs","name":"Floor","label":"Upstairs"}]'></neo-filter-bar>
 
-    <div class="tiles">
-      <neo-widget level="2" heading="Energy" note="This week">
+    <neo-board id="board" label="Dashboard">
+      <neo-widget data-key="energy" data-span="3" level="2" heading="Energy" note="This week">
         <neo-stat id="energy" value="44.8" digits="1" unit="kWh" trend="down" change="3.1 kWh less than last week">
           <neo-sparkline label="Energy for each day" values="[6.2,5.5,7.2,6.9,5.9,7.6,5.5]"></neo-sparkline>
         </neo-stat>
       </neo-widget>
-      <neo-widget level="2" heading="Cost" note="This week">
+      <neo-widget data-key="cost" data-span="3" level="2" heading="Cost" note="This week">
         <neo-stat value="13.89" digits="2" unit="€" trend="up" bad change="0.97 € more than last week">
           <neo-sparkline type="bar" label="Cost for each day" values="[1.9,1.7,2.2,2.1,1.8,2.4,1.7]"></neo-sparkline>
         </neo-stat>
       </neo-widget>
-      <neo-widget level="2" heading="Indoor temperature" note="This week, average">
+      <neo-widget data-key="indoor" data-span="3" level="2" heading="Indoor temperature" note="This week, average">
         <neo-stat value="20.6" digits="1" unit="°C" change="Lowest 20.0°, highest 21.4°">
           <neo-sparkline values="[21.4,21.1,20.1,20,21.2,20.1,20.4]"></neo-sparkline>
         </neo-stat>
       </neo-widget>
-      <neo-widget level="2" heading="Goal met" note="Under 7 kWh a day">
+      <neo-widget data-key="goal" data-span="3" level="2" heading="Goal met" note="Under 7 kWh a day">
         <neo-stat value="12" unit="of 14 days" change="Two days over">
           <neo-sparkline type="goal" label="12 of 14 days" values="[1,1,1,0,1,1,1,1,1,1,1,1,0,1]"></neo-sparkline>
         </neo-stat>
       </neo-widget>
-    </div>
-
-    <div class="split">
-      <neo-widget level="2" heading="Consumption" note="kWh, per day">
+      <neo-widget data-key="consumption" data-span="8" level="2" heading="Consumption" note="kWh, per day">
         <neo-menu slot="actions" align="end">
           <neo-button slot="trigger" icon-only aria-label="More about consumption"><neo-icon name="more"></neo-icon></neo-button>
           <neo-menu-item value="stacked">Stacked</neo-menu-item>
@@ -48,16 +47,13 @@
         </neo-menu>
         <neo-bar-chart id="use" label="Consumption" unit="kWh" digits="1"></neo-bar-chart>
       </neo-widget>
-      <neo-widget level="2" heading="Where it goes" note="Share of 44.8 kWh">
+      <neo-widget data-key="where" data-span="4" level="2" heading="Where it goes" note="Share of 44.8 kWh">
         <neo-donut label="Where it goes" unit="kWh" digits="1" parts='[{"name":"Heating","value":26.5},{"name":"Hot water","value":9.8},{"name":"Devices","value":8.5}]'></neo-donut>
       </neo-widget>
-    </div>
-
-    <div class="split">
-      <neo-widget level="2" heading="Temperature" note="°C, per day">
+      <neo-widget data-key="temperature" data-span="8" level="2" heading="Temperature" note="°C, per day">
         <neo-line-chart id="temperature" label="Temperature" unit="°C" digits="1"></neo-line-chart>
       </neo-widget>
-      <neo-widget level="2" heading="Rooms" note="kWh this week">
+      <neo-widget data-key="rooms" data-span="4" level="2" heading="Rooms" note="kWh this week">
         <div class="stack">
           <neo-meter label="Living room" value="15.2" max="15.2" unit="kWh"></neo-meter>
           <neo-meter label="Kitchen" value="12.5" max="15.2" unit="kWh"></neo-meter>
@@ -65,27 +61,39 @@
           <neo-meter label="Study" value="7.6" max="15.2" unit="kWh"></neo-meter>
         </div>
       </neo-widget>
-    </div>
-
-    <div class="split">
-      <neo-widget level="2" heading="When energy is used" note="kWh per two hours, average week">
+      <neo-widget data-key="when" data-span="8" level="2" heading="When energy is used" note="kWh per two hours, average week">
         <neo-heatmap id="heat" label="When energy is used" unit="kWh" note="Busiest from 18:00 to 20:00"></neo-heatmap>
       </neo-widget>
-      <neo-widget level="2" heading="Humidity, bathroom" note="Last 24 hours">
+      <neo-widget data-key="humidity" data-span="4" level="2" heading="Humidity, bathroom" note="Last 24 hours">
         <neo-line-chart id="humidity" label="Humidity" unit="%" limit="60" min="40" max="80"></neo-line-chart>
       </neo-widget>
-    </div>
-
-    <div class="split">
-      <neo-widget level="2" heading="December budget" note="Day 15 of 31">
+      <neo-widget data-key="december" data-span="8" level="2" heading="December budget" note="Day 15 of 31">
         <neo-stat value="30.8" digits="2" unit="of 65 €">
           <neo-meter big aria-label="December budget" value="30.8" max="65" unit="€" digits="2" mark="31.45" mark-label="plan for today"></neo-meter>
         </neo-stat>
       </neo-widget>
-      <neo-widget level="2" heading="Uptime" note="Last 30 days">
+      <neo-widget data-key="uptime" data-span="4" level="2" heading="Uptime" note="Last 30 days">
         <div class="stack" id="uptime"></div>
       </neo-widget>
-    </div>
+      <neo-widget data-key="heating" data-span="4" level="2" heading="Heating and weather" note="Each dot is a day in December">
+        <neo-scatter id="weather" label="Heating and weather" y-label="kWh for heating" x-label="Outside temperature" unit="kWh" x-unit="°" digits="1"></neo-scatter>
+      </neo-widget>
+      <neo-widget data-key="devices" data-span="4" level="2" heading="Biggest users" note="kWh this week">
+        <neo-treemap label="Biggest users" unit="kWh" digits="1" parts='[{"name":"Radiators","value":26.5},{"name":"Boiler","value":9.8},{"name":"Kitchen","value":5},{"name":"Other","value":3.5}]'></neo-treemap>
+      </neo-widget>
+      <neo-widget data-key="attention" data-span="4" level="2" heading="Needs attention" note="2 things">
+        <neo-alerts id="alerts"></neo-alerts>
+      </neo-widget>
+      <neo-widget data-key="ranges" data-span="4" level="2" heading="Coldest to warmest" note="Today, the dot is now">
+        <neo-span-chart label="Coldest to warmest" unit="°" digits="1" min="14" max="24" spans='[{"name":"Living room","low":18.2,"high":22.4,"value":21.5},{"name":"Kitchen","low":17.5,"high":21.6,"value":21},{"name":"Bathroom","low":19,"high":23.6,"value":23},{"name":"Study","low":15.4,"high":20.1,"value":19}]'></neo-span-chart>
+      </neo-widget>
+      <neo-widget data-key="rooms-day" data-span="4" level="2" heading="Rooms over the day" note="One scale. The line marks 20°">
+        <neo-multiples id="small" label="Rooms over the day" unit="°" digits="1" mark="20"></neo-multiples>
+      </neo-widget>
+      <neo-widget data-key="log" data-span="4" level="2" heading="Event log" note="Today">
+        <neo-log id="log" label="Event log" following></neo-log>
+      </neo-widget>
+    </neo-board>
 
     <div class="tiles">
       <neo-widget level="2" heading="Solar" state="loading"></neo-widget>
