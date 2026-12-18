@@ -25,7 +25,7 @@ for (const theme of ['Light', 'Dark']) for (let part = 0; part < PARTS; part++) 
       await test.step(id, async () => {
         // Storybook's own accessibility check would run at the same time, with the same axe, and they disturb each other.
         await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};a11y.manual:!true`);
-        const component = page.locator('#storybook-root').locator('neo-button, neo-switch, neo-checkbox, neo-menu, neo-board, form, div[style] > *').first();
+        const component = page.locator('#storybook-root').locator('neo-button, neo-toggle-button, neo-split-button, neo-chip, neo-switch, neo-checkbox, neo-menu, neo-board, form, div[style] > *').first();
         await expect(component).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
         const trigger = page.locator('#storybook-root neo-menu [slot=trigger]').first();

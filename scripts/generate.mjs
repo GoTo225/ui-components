@@ -21,6 +21,16 @@ const MODELS = {
   'neo-time-picker': { properties: ['value'], events: ['input'], form: true },
   'neo-color-picker': { properties: ['value'], events: ['input'], form: true },
   'neo-rating': { properties: ['value'], events: ['change'], form: true },
+  'neo-combobox': { properties: ['value'], events: ['change'], form: true },
+  'neo-multi-select': { properties: ['value'], events: ['change'], form: true },
+  'neo-tree-select': { properties: ['value'], events: ['change'], form: true },
+  'neo-cascade-select': { properties: ['value'], events: ['change'], form: true },
+  'neo-listbox': { properties: ['value'], events: ['change'], form: true },
+  'neo-tag-input': { properties: ['value'], events: ['change'], form: true },
+  'neo-mask': { properties: ['value'], events: ['input'], form: true },
+  'neo-code-input': { properties: ['value'], events: ['input'], form: true },
+  'neo-file-drop': { properties: ['files'], events: ['change'], form: true },
+  'neo-toggle-button': { properties: ['pressed'], events: ['change'], form: true },
   'neo-range': { properties: ['start', 'end'], events: ['input'] },
   'neo-slider': { properties: ['value'], events: ['input'], form: true },
   'neo-segmented': { properties: ['value'], events: ['change'], form: true },
@@ -79,7 +89,7 @@ const details = [...new Set(elements.flatMap((e) => e.events.map(detail)).filter
 
 // What an app needs besides the components, so that it can stay with one import.
 const SHARED = `export { addIcons, iconNames, setTexts } from 'neo-core';
-export type { NeoAlert, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoUptimeState, NeoZone } from 'neo-core';`;
+export type { NeoAlert, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoTreeNode, NeoUptimeState, NeoZone } from 'neo-core';`;
 
 function write(target, files) {
   const dir = new URL(`${target}/src/`, root);
@@ -118,7 +128,7 @@ const TRANSFORMS = { boolean: 'booleanAttribute', number: 'numberAttribute', 'nu
 const transform = (prop) => TRANSFORMS[prop.type?.text];
 const checked = (element) => element.model?.form && element.props.some((prop) => prop.name === 'required');
 // What can make a value wrong, so that Angular has to look again.
-const RULES = ['required', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'type'];
+const RULES = ['required', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'type', 'mask', 'length'];
 const typeOf = (element, prop) => `${element.name}Element['${prop.name}']`;
 
 function input(element, prop) {
@@ -147,7 +157,7 @@ function model(element) {
   const type = (name) => typeOf(element, { name });
   const first = m.properties[0];
   const kind = element.props.find((prop) => prop.name === first).type?.text;
-  const read = { boolean: '!!value', number: 'Number(value ?? 0)', 'number | undefined': 'optionalNumber(value)', string: "String(value ?? '')" }[kind];
+  const read = { boolean: '!!value', number: 'Number(value ?? 0)', 'number | undefined': 'optionalNumber(value)', string: "String(value ?? '')", 'string[]': '(value as string[] | null) ?? []', 'File[]': '(value as File[] | null) ?? []' }[kind];
   if (m.form && !read) throw new Error(`${element.tag}: no form value for ${kind}`);
   const emit = m.detail
     ? `    if (event.target !== this.element) return;

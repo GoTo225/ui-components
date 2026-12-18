@@ -1,10 +1,11 @@
 import { css, html } from 'lit';
-import { property, query, state } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
 import { define } from './define.js';
 import { boxStyles, entryStyles, NeoBox } from './entry.js';
-import { floating, place } from './float.js';
+import { floating, Popup } from './float.js';
 import './icon.js';
-import { optionOf, type NeoOption } from './segmented.js';
+import { ListKeys, listStyles, optionOf, wordsOf, type NeoOption } from './list.js';
+import { pressedStyles } from './pick.js';
 import { base, glass } from './styles.js';
 
 /**
@@ -15,47 +16,16 @@ import { base, glass } from './styles.js';
  * @fires {Event} change - The user chose another one
  */
 export class NeoSelect extends NeoBox {
-  static override styles = [base, ...entryStyles, glass, floating, boxStyles, css`
-    /* Nothing is typed here, it is pressed. So it is raised. */
-    .box { box-shadow: var(--neo-raised-1); cursor: pointer; }
-    .control neo-icon { position: absolute; inset-inline-end: 18px; top: calc(50% - 10px); pointer-events: none; transition: transform var(--neo-move) var(--neo-ease); }
-    .open .control neo-icon { transform: rotate(180deg); }
-    #control { padding-inline-end: 48px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+  static override styles = [base, ...entryStyles, glass, floating, boxStyles, listStyles, pressedStyles, css`
     #control option { background: var(--neo-ground); color: var(--neo-ink); }
     .entry:not(.filled) #control { color: var(--neo-muted); }
     .float:not(.filled) .control:not(:focus-within) #control { color: transparent; }
-    .panel { gap: 4px; padding: 10px; max-width: calc(100vw - 16px); }
-    .option {
-      display: flex;
-      flex: none;
-      align-items: center;
-      gap: 12px;
-      min-height: 44px;
-      padding: 6px 14px;
-      border-radius: 16px;
-      outline: none;
-      font-weight: 600;
-      line-height: 1.3;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      transition: background-color var(--neo-close), transform var(--neo-move) var(--neo-ease);
-    }
-    .option neo-icon { visibility: hidden; }
-    .option[aria-selected=true] neo-icon { visibility: visible; }
-    @media (hover: hover) { .option:hover { background: var(--neo-glass-hover); } }
-    .option:focus-visible { background: var(--neo-glass-hover); outline: 3px solid var(--neo-accent); outline-offset: -3px; }
-    .option:active { transform: scale(.985); transition-duration: var(--neo-press); }
-    .option[aria-disabled=true] { opacity: .55; background: none; transform: none; cursor: not-allowed; }
   `];
 
   // Before the control: from then on, every property that is set asks for them.
   #value = '';
   #listed: unknown[] = [];
   #finger = false;
-  #wasOpen = false;
-  #typed = '';
-  #typedAt = 0;
 
   protected readonly native: HTMLSelectElement = document.createElement('select');
 
@@ -74,8 +44,8 @@ export class NeoSelect extends NeoBox {
   /** What it says while nothing is chosen. Unless it is required, the user can go back to it. */
   @property() placeholder = '';
 
-  @state() private open = false;
-  @query('.panel') private panel!: HTMLElement;
+  readonly #popup: Popup = new Popup(this, () => this.native.focus({ preventScroll: true }));
+  readonly #keys = new ListKeys((item) => item.click(), () => this.#popup.close());
 
   protected override get formValue(): string { return this.#value; }
 
@@ -102,19 +72,13 @@ export class NeoSelect extends NeoBox {
 
   protected override restore(state: string | null): void { this.value = state ?? this.getAttribute('value') ?? ''; }
 
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.#watch(false);
-    this.open = false;
-  }
-
   protected override firstUpdated(): void {
     super.firstUpdated();
     const { native } = this;
     native.addEventListener('input', () => { this.value = native.value; });
     native.addEventListener('pointerdown', (event) => {
       this.#finger = event.pointerType === 'touch';
-      this.#wasOpen = this.open; // the press itself closes the list
+      this.#popup.pressed();
     });
     // Keeps the browser's own list shut, but not the one of a phone.
     native.addEventListener('mousedown', (event) => {
@@ -123,9 +87,7 @@ export class NeoSelect extends NeoBox {
       native.focus();
     });
     native.addEventListener('click', () => {
-      if (this.#finger || this.inactive) return;
-      if (!this.open && !this.#wasOpen) this.#show();
-      this.#wasOpen = false;
+      if (!this.#finger && this.#popup.free) this.#show();
     });
     native.addEventListener('keydown', (event) => {
       if (![' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
@@ -135,101 +97,25 @@ export class NeoSelect extends NeoBox {
     });
   }
 
-  get #items(): HTMLElement[] { return [...this.panel.querySelectorAll<HTMLElement>('.option:not([aria-disabled=true])')]; }
-
   #show(): void {
-    if (!this.#all.length) return;
-    this.panel.style.minWidth = `${this.renderRoot.querySelector('.box')!.getBoundingClientRect().width}px`;
-    this.panel.showPopover();
-    this.open = true;
-    this.#place();
-    this.#watch(true);
-    const chosen = this.panel.querySelector<HTMLElement>('[aria-selected=true]:not([aria-disabled=true])') ?? this.#items[0] ?? this.panel;
-    chosen.focus({ preventScroll: true });
-    chosen.scrollIntoView({ block: 'nearest' });
-  }
-
-  #close(): void {
-    if (this.panel.matches(':popover-open')) this.panel.hidePopover();
-    this.native.focus({ preventScroll: true });
-  }
-
-  // Also when the browser closes it: a press outside.
-  #onToggle(event: ToggleEvent): void {
-    if (event.newState !== 'closed') return;
-    this.#watch(false);
-    this.open = false;
-  }
-
-  #place = (): void => {
-    if (!place(this.panel, this.renderRoot.querySelector('.box')!)) this.panel.hidePopover();
-  };
-
-  #onScroll = (event: Event): void => { if (!event.composedPath().includes(this.panel)) this.#place(); };
-
-  #watch(on: boolean): void {
-    const change = on ? 'addEventListener' : 'removeEventListener';
-    window[change]('resize', this.#place);
-    window[change]('scroll', this.#onScroll, true);
+    if (!this.inactive && this.#all.length) void this.#popup.show('[aria-selected=true]:not([aria-disabled=true])', '.option:not([aria-disabled=true])');
   }
 
   #pick(value: string): void {
-    this.#close();
+    this.#popup.close();
     if (value === this.#value) return;
     this.value = value;
     this.tell('input', 'change');
   }
 
-  #key(event: KeyboardEvent): void {
-    const items = this.#items;
-    const at = items.indexOf(event.target as HTMLElement);
-    const go = (to: number) => items.at(Math.max(0, Math.min(items.length - 1, to)))?.focus();
-    const choose = () => { if (!event.repeat && at >= 0) items[at]!.click(); };
-    switch (event.key) {
-      case 'ArrowDown': go(at + 1); break;
-      case 'ArrowUp': go(at - 1); break;
-      case 'PageDown': go(at + 8); break;
-      case 'PageUp': go(at - 8); break;
-      case 'Home': go(0); break;
-      case 'End': go(items.length - 1); break;
-      case 'Escape': this.#close(); break;
-      case 'Enter': choose(); break;
-      case ' ': if (this.#typing) this.#type(' ', items, at); else choose(); break;
-      // Focus is back on the field, and the browser moves it on from there.
-      case 'Tab': this.#close(); return;
-      default:
-        if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
-        this.#type(event.key, items, at);
-    }
-    event.preventDefault();
-    event.stopPropagation();
-  }
-
-  get #typing(): boolean { return this.#typed !== '' && performance.now() - this.#typedAt < 500; }
-
-  /** Typing jumps to the entry that starts with it. One letter again and again steps through. */
-  #type(key: string, items: HTMLElement[], at: number): void {
-    this.#typed = (this.#typing ? this.#typed : '') + key.toLowerCase();
-    this.#typedAt = performance.now();
-    const same = [...this.#typed].every((letter) => letter === this.#typed[0]);
-    const text = same ? this.#typed[0]! : this.#typed;
-    const from = same ? at + 1 : Math.max(at, 0);
-    [...items.slice(from), ...items.slice(0, from)].find((item) => item.textContent!.trim().toLowerCase().startsWith(text))?.focus();
-  }
+  #key(event: KeyboardEvent): void { this.#keys.press(event, [...this.renderRoot.querySelectorAll<HTMLElement>('.option:not([aria-disabled=true])')]); }
 
   protected override render() {
-    return html`<div class=${this.open ? 'open' : ''}>${this.frame()}
-      <div class="panel glass" popover="auto" role="listbox" tabindex="-1" aria-label=${this.label || this.getAttribute('aria-label') || this.placeholder} @beforetoggle=${this.#onToggle} @keydown=${this.#key}>
+    return html`<div class=${this.#popup.open ? 'open' : ''}>${this.frame({ after: html`<neo-icon class="arrow" name="down"></neo-icon>` })}
+      <div class="panel glass" popover="auto" role="listbox" tabindex="-1" aria-label=${this.label || this.getAttribute('aria-label') || this.placeholder} @beforetoggle=${this.#popup.onToggle} @keydown=${this.#key}>
         ${this.#all.map((one) => html`<div class="option" role="option" tabindex="-1" aria-selected=${one.value === this.#value} aria-disabled=${one.disabled}
-          @click=${() => { if (!one.disabled) this.#pick(one.value); }}><neo-icon name="check"></neo-icon>${one.label}</div>`)}
+          @click=${() => { if (!one.disabled) this.#pick(one.value); }}><neo-icon class="mark" name="check"></neo-icon>${wordsOf(one)}</div>`)}
       </div></div>`;
-  }
-
-  protected override updated(): void {
-    super.updated();
-    // The arrow belongs to the box, not to what is in it.
-    const control = this.renderRoot.querySelector('.control')!;
-    if (!control.querySelector('neo-icon')) control.append(Object.assign(document.createElement('neo-icon'), { name: 'down' }));
   }
 }
 

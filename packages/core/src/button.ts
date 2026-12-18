@@ -5,6 +5,67 @@ import { NeoControl } from './control.js';
 import { define } from './define.js';
 import { base, focusRing } from './styles.js';
 
+export const buttonStyles = css`
+  :host {
+    display: inline-flex;
+    vertical-align: middle;
+    border-radius: var(--neo-radius);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: inherit;
+    background: var(--neo-ground);
+    color: var(--neo-ink);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    box-shadow: var(--neo-raised-1);
+    transition:
+      box-shadow var(--neo-move) var(--neo-ease),
+      transform var(--neo-move) var(--neo-ease),
+      background-color var(--neo-move), color var(--neo-press);
+  }
+  .icon { width: 48px; padding: 0; }
+  .quiet { box-shadow: none; }
+  .primary { background: var(--neo-accent); color: var(--neo-on-accent); }
+  @media (hover: hover) {
+    :host(:hover) .button { box-shadow: var(--neo-raised-2); }
+    :host(:hover) .quiet { box-shadow: var(--neo-raised-1); }
+  }
+  :host(:active) .button {
+    transform: scale(.975);
+    transition-duration: var(--neo-press);
+    box-shadow: var(--neo-sunk-1);
+    color: var(--neo-accent);
+  }
+  :host(:active) .primary {
+    color: var(--neo-on-accent);
+    box-shadow: var(--neo-none), var(--neo-none), inset 3px 3px 7px rgba(0, 0, 0, .4), var(--neo-none-in);
+  }
+  :host .button.inactive {
+    transform: none;
+    background: var(--neo-ground);
+    border: 1px dashed var(--neo-edge);
+    box-shadow: none;
+    color: var(--neo-muted);
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    .button { border: 1px solid ButtonText; }
+  }
+`;
+
 /**
  * A button. Give it an aria-label when it shows only an icon.
  *
@@ -12,66 +73,7 @@ import { base, focusRing } from './styles.js';
  * @slot - The label
  */
 export class NeoButton extends NeoControl {
-  static override styles = [base, focusRing, css`
-    :host {
-      display: inline-flex;
-      vertical-align: middle;
-      border-radius: var(--neo-radius);
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-    .button {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 48px;
-      padding: 0 22px;
-      border: 1px solid transparent;
-      border-radius: inherit;
-      background: var(--neo-ground);
-      color: var(--neo-ink);
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.3;
-      box-shadow: var(--neo-raised-1);
-      transition:
-        box-shadow var(--neo-move) var(--neo-ease),
-        transform var(--neo-move) var(--neo-ease),
-        background-color var(--neo-move), color var(--neo-press);
-    }
-    .icon { width: 48px; padding: 0; }
-    .quiet { box-shadow: none; }
-    .primary { background: var(--neo-accent); color: var(--neo-on-accent); }
-    @media (hover: hover) {
-      :host(:hover) .button { box-shadow: var(--neo-raised-2); }
-      :host(:hover) .quiet { box-shadow: var(--neo-raised-1); }
-    }
-    :host(:active) .button {
-      transform: scale(.975);
-      transition-duration: var(--neo-press);
-      box-shadow: var(--neo-sunk-1);
-      color: var(--neo-accent);
-    }
-    :host(:active) .primary {
-      color: var(--neo-on-accent);
-      box-shadow: var(--neo-none), var(--neo-none), inset 3px 3px 7px rgba(0, 0, 0, .4), var(--neo-none-in);
-    }
-    :host .button.inactive {
-      transform: none;
-      background: var(--neo-ground);
-      border: 1px dashed var(--neo-edge);
-      box-shadow: none;
-      color: var(--neo-muted);
-      cursor: not-allowed;
-    }
-    @media (forced-colors: active) {
-      .button { border: 1px solid ButtonText; }
-    }
-  `];
+  static override styles = [base, focusRing, buttonStyles];
 
   /** How much the button stands out. */
   @property() variant: 'default' | 'primary' | 'quiet' = 'default';

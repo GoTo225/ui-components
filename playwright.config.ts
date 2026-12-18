@@ -25,7 +25,7 @@ export default defineConfig({
       use: { ...device, baseURL: `http://localhost:${port}` },
       // The components themselves are tested without a framework, in every browser.
       // Every single story is checked once per framework, in one browser.
-      testIgnore: app === 'web' ? 'stories.spec.ts' : browser === 'chromium' ? ['components.spec.ts', 'forms.spec.ts', 'pickers.spec.ts'] : ['components.spec.ts', 'forms.spec.ts', 'pickers.spec.ts', 'stories.spec.ts'],
+      testIgnore: app === 'web' ? 'stories.spec.ts' : browser === 'chromium' ? ['components.spec.ts', 'forms.spec.ts', 'pickers.spec.ts', 'choices.spec.ts'] : ['components.spec.ts', 'forms.spec.ts', 'pickers.spec.ts', 'choices.spec.ts', 'stories.spec.ts'],
     })),
   ),
   webServer: Object.values(apps).map(({ port, dir }) => ({

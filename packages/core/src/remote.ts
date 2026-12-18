@@ -5,7 +5,7 @@ import { define } from './define.js';
 import { NeoDevice } from './device.js';
 import './icon.js';
 import { chooser, chooserStyles } from './parts.js';
-import type { NeoOption } from './segmented.js';
+import type { NeoOption } from './list.js';
 import { base, card, innerFocus } from './styles.js';
 import { texts } from './texts.js';
 

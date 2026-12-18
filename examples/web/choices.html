@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choices</title>
+</head>
+<body>
+  <main class="wide">
+    <div class="bar">
+      <h1>Choices</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </div>
+    <form id="form" class="plain">
+      <div class="columns">
+        <div class="fields">
+          <h2>On glass</h2>
+          <neo-combobox name="device" label="Device" placeholder="Type to find it" required fix="Choose one of your devices"></neo-combobox>
+          <neo-combobox name="place" label="Where it is" value="On the shelf" free hint="Any text is fine"></neo-combobox>
+          <neo-multi-select name="rooms" label="Rooms" value='["Kitchen","Study"]' placeholder="Choose rooms"></neo-multi-select>
+          <neo-tree-select name="heat" label="Rooms to heat" value='["hall","kitchen","living","study"]' placeholder="Choose rooms"></neo-tree-select>
+          <neo-cascade-select name="sensor" label="Sensor in" value="study" placeholder="Choose a room"></neo-cascade-select>
+        </div>
+        <div class="fields">
+          <h2>On the ground</h2>
+          <neo-listbox name="plan" label="Heating plan" value="scheduled"></neo-listbox>
+          <neo-tag-input name="labels" label="Labels" value='["Upstairs","Rented"]' placeholder="Add and press Enter"></neo-tag-input>
+          <neo-mask name="serial" label="Serial number" mask="AA-99-99" value="NK-40-7" placeholder="AB-12-34" fix="Two letters and four digits, as on the back"></neo-mask>
+          <neo-code-input name="code" label="Pairing code" value="407" hint="On the display of the hub"></neo-code-input>
+        </div>
+        <div class="fields">
+          <h2>Files</h2>
+          <neo-file-drop name="plans" label="Floor plans" prompt="Drop a floor plan here" note="or choose a PNG or PDF" accept=".pdf,image/png" max-size="2000000" multiple></neo-file-drop>
+          <h2>Chips</h2>
+          <div class="row" id="chips" style="margin: 0"></div>
+          <h2>Buttons</h2>
+          <div class="row" style="margin: 0">
+            <neo-toggle-button name="locked" pressed><neo-icon name="lock"></neo-icon>Child lock</neo-toggle-button>
+            <neo-toggle-button icon-only aria-label="Quiet"><neo-icon name="moon"></neo-icon></neo-toggle-button>
+            <neo-split-button id="split" variant="primary" type="submit" more-label="More ways to save">Save</neo-split-button>
+            <neo-split-button>Share</neo-split-button>
+            <neo-button type="reset">Reset</neo-button>
+          </div>
+          <output id="out">not sent</output>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="./choices.ts"></script>
+</body>
+</html>

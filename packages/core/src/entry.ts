@@ -126,6 +126,7 @@ export abstract class NeoEntry extends LitElement {
     super();
     // The form was sent too early. The browser moves there and says why; the words stay once the user leaves.
     this.addEventListener('invalid', () => { this.#touched = true; });
+    this.addEventListener('input', () => { this.#touched = true; });
     this.addEventListener('focusout', () => { if (this.#touched) this.shown = true; });
   }
 
@@ -134,7 +135,10 @@ export abstract class NeoEntry extends LitElement {
   /** Brings the native control up to date. */
   protected abstract prepare(): void;
 
-  protected abstract get formValue(): string | null;
+  protected abstract get formValue(): string | FormData | null;
+
+  /** What the browser keeps to bring it back later, when that is not the form value. */
+  protected get formState(): string | null { return typeof this.formValue === 'string' ? this.formValue : null; }
 
   /** Where the browser puts its message. */
   protected get anchor(): HTMLElement { return this.native; }
@@ -150,7 +154,7 @@ export abstract class NeoEntry extends LitElement {
     native.required = this.required;
     native.disabled = this.inactive;
     this.prepare();
-    this.internals.setFormValue(this.formValue);
+    this.internals.setFormValue(this.formValue, this.formState);
     if (this.#fine) this.internals.setValidity({});
     else this.internals.setValidity(native.validity, this.#words, anchor.getRootNode() === this.shadowRoot ? anchor : undefined);
   }
@@ -189,7 +193,7 @@ export abstract class NeoEntry extends LitElement {
     this.restore(null);
   }
 
-  formStateRestoreCallback(state: string | null): void { this.restore(state ?? ''); }
+  formStateRestoreCallback(state: unknown): void { this.restore(typeof state === 'string' ? state : ''); }
 
   /** Takes a value from form data, or with null the one from the attribute. */
   protected abstract restore(state: string | null): void;

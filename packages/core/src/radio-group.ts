@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 import { setAttr, setLabel, setRole } from './aria.js';
 import { define } from './define.js';
 import { entryStyles, NeoEntry } from './entry.js';
-import { optionOf, type NeoOption } from './segmented.js';
+import { optionOf, type NeoOption } from './list.js';
 import { base } from './styles.js';
 
 /**

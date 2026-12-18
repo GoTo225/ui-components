@@ -1,4 +1,4 @@
-import type { NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoUptimeState, NeoZone } from 'neo-core';
+import type { NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTreeNode, NeoUptimeState, NeoZone } from 'neo-core';
 
 export const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -73,3 +73,17 @@ export const coverArt = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000
 export const sources: NeoOption[] = [{ value: 'tv', label: 'Live TV' }, { value: 'hdmi1', label: 'Game console' }, { value: 'hdmi2', label: 'Streaming box' }];
 
 export const units: NeoOption[] = [{ value: 'c', label: 'Celsius' }, { value: 'f', label: 'Fahrenheit' }, { value: 'k', label: 'Kelvin' }, { value: 'r', label: 'Rankine', disabled: true }];
+
+export const devices: NeoOption[] = ['Bathroom radiator', 'Bedroom lamp', 'Café machine', 'Front door lock', 'Garage door', 'Hall thermostat', 'Kitchen sensor', 'Living room TV', 'Study radiator', 'Washing machine'];
+
+export const roomNames: NeoOption[] = ['Kitchen', 'Living room', 'Bathroom', 'Study', 'Hall', { value: 'Cellar', label: 'Cellar', note: 'Has no radiator', disabled: true }];
+
+export const house: NeoTreeNode[] = [
+  { value: 'ground', label: 'Ground floor', children: [{ value: 'hall', label: 'Hall' }, { value: 'kitchen', label: 'Kitchen' }, { value: 'living', label: 'Living room' }] },
+  { value: 'upstairs', label: 'Upstairs', children: [{ value: 'study', label: 'Study' }, { value: 'bath', label: 'Bathroom' }] },
+  { value: 'outside', label: 'Outside', children: [{ value: 'garage', label: 'Garage' }, { value: 'garden', label: 'Garden', disabled: true }] },
+];
+
+export const plans: NeoOption[] = [{ value: 'scheduled', label: 'Scheduled', note: 'Warm when you get up and come home' }, { value: 'steady', label: 'Steady', note: 'The same all day' }, { value: 'away', label: 'Away', note: 'Just enough against frost' }, { value: 'solar', label: 'Solar', note: 'Needs panels on the roof', disabled: true }];
+
+export const saves: NeoOption[] = [{ value: 'copy', label: 'Save as a copy' }, { value: 'close', label: 'Save and close' }, { value: 'cloud', label: 'Save online', disabled: true }];

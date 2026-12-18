@@ -3,13 +3,8 @@ import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { setAttr, setLabel, setRole } from './aria.js';
 import { define } from './define.js';
+import { optionOf, type NeoOption } from './list.js';
 import { base, innerFocus } from './styles.js';
-
-/** One choice. A plain string is both the value and the label. */
-export type NeoOption = string | { value: string; label: string; disabled?: boolean };
-
-export const optionOf = (option: NeoOption) =>
-  typeof option === 'string' ? { value: option, label: option, disabled: false } : { disabled: false, ...option };
 
 /**
  * A few choices side by side, one of them chosen. For up to five short ones.

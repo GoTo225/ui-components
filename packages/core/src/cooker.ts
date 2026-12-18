@@ -6,7 +6,7 @@ import { NeoDevice } from './device.js';
 import { format, snap } from './format.js';
 import { stepper, stepperStyles } from './parts.js';
 import './segmented.js';
-import type { NeoOption } from './segmented.js';
+import type { NeoOption } from './list.js';
 import './slider.js';
 import { base, card } from './styles.js';
 import { texts } from './texts.js';

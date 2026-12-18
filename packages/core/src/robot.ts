@@ -6,7 +6,7 @@ import { NeoDevice } from './device.js';
 import { format } from './format.js';
 import './icon.js';
 import { sayStyles } from './parts.js';
-import { optionOf, type NeoOption } from './segmented.js';
+import { optionOf, type NeoOption } from './list.js';
 import { base, card, innerFocus } from './styles.js';
 import { fill, texts } from './texts.js';
 

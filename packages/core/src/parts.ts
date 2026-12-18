@@ -4,7 +4,7 @@ import './icon.js';
 import './menu-item.js';
 import './menu.js';
 import type { NeoSelectDetail } from './menu.js';
-import { optionOf, type NeoOption } from './segmented.js';
+import { optionOf, type NeoOption } from './list.js';
 
 /** Pieces that several devices share. Each comes with its styles. */
 
