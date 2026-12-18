@@ -11,6 +11,9 @@ type Unit = 'h' | 'm';
 const SIZE = { h: 24, m: 60 };
 /** One card, from letting go to lying still. */
 const FALL = 340;
+/** A long run shows at most this many cards, and lasts about this long. */
+const CARDS = 20;
+const RUN = 800;
 const two = (n: number): string => String(n).padStart(2, '0');
 const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -72,9 +75,12 @@ export class NeoTimePicker extends NeoPicker {
   #grab: number | null = null;
   #pace = FALL;
   #typed = { unit: '', text: '', at: 0 };
-  /** What the cards show, and what they showed before. */
-  #cards = { h: { now: '', old: '' }, m: { now: '', old: '' } };
-  #falling: Unit[] = [];
+  /** What the cards show, and what they showed before. A card only ever falls forward, like on the real thing. */
+  #cards: Record<Unit, { at: number | null; now: string; old: string; timer: number; run?: { goal: number; stride: number; duration: number } }> = {
+    h: { at: null, now: '', old: '', timer: 0 },
+    m: { at: null, now: '', old: '', timer: 0 },
+  };
+  #falling = new Map<Unit, number>();
 
   protected override prepare(): void {
     setAttr(this.native, 'min', this.min || null);
@@ -86,6 +92,7 @@ export class NeoTimePicker extends NeoPicker {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#stop();
+    for (const card of Object.values(this.#cards)) { clearTimeout(card.timer); card.timer = 0; }
   }
 
   get #parts(): Record<Unit, number> | null {
@@ -184,50 +191,83 @@ export class NeoTimePicker extends NeoPicker {
     this.#set({ [unit]: at }, FALL);
   }
 
-  /** Runs there card by card, in eight steps at most. */
+  /** The cards run there by themselves, forward only. */
   #toNow(): void {
     this.#stop();
-    const goal = this.#now;
-    if (!this.#parts || calm()) {
-      this.#set(goal, FALL);
-      this.#stop();
+    this.#set(this.#now, FALL);
+    this.#stop();
+  }
+
+  #text(unit: Unit, at: number | null): string {
+    if (at === null) return '--';
+    return unit === 'h' && this.#twelve ? String(at % 12 || 12) : two(at);
+  }
+
+  /** The cards of a unit in the order they hang, with the ones it shows now among them. */
+  #order(unit: Unit, ...also: number[]): number[] {
+    const step = unit === 'm' && this.step > 1 ? Math.min(this.step, 60) : 1;
+    const all = new Set(also);
+    for (let at = 0; at < SIZE[unit]; at += step) all.add(at);
+    return [...all].sort((a, b) => a - b);
+  }
+
+  /** Lets the next card fall, until the card shows the time. */
+  #run(unit: Unit, fresh: boolean): void {
+    const card = this.#cards[unit];
+    card.timer = 0;
+    const goal = this.#parts?.[unit] ?? null;
+    if (card.at === goal) { card.run = undefined; return; }
+    if (goal === null || card.at === null || calm()) {
+      card.at = goal;
+      card.old = card.now = this.#text(unit, goal);
+      card.run = undefined;
+      this.requestUpdate();
       return;
     }
-    const gap = (unit: Unit) => (goal[unit] - (this.#parts ?? goal)[unit] + SIZE[unit]) % SIZE[unit];
-    const by = { h: Math.max(1, Math.ceil(gap('h') / 8)), m: Math.max(1, Math.ceil(gap('m') / 8)) };
-    const tick = () => {
-      const left = { h: gap('h'), m: gap('m') };
-      const take = { h: Math.min(by.h, left.h), m: Math.min(by.m, left.m) };
-      const last = take.h === left.h && take.m === left.m;
-      const at = this.#parts ?? goal;
-      this.#set({ h: (at.h + take.h) % 24, m: (at.m + take.m) % 60 }, last ? FALL : 85);
-      if (last) this.#stop();
-      else this.#timer = window.setTimeout(tick, 90);
-    };
-    tick();
+    const order = this.#order(unit, card.at, goal);
+    const from = order.indexOf(card.at);
+    const left = (order.indexOf(goal) - from + order.length) % order.length;
+    // Far away it runs, brrr, at one even pace, and skips cards so that it is there in a moment.
+    if (card.run?.goal !== goal) {
+      const stride = Math.ceil(left / CARDS);
+      card.run = { goal, stride, duration: Math.max(40, Math.min(this.#pace, 160, RUN / Math.ceil(left / stride))) };
+    }
+    const { stride } = card.run;
+    // A single card falls at the pace it was asked for; the last card of a run lands a little slower.
+    const duration = left === 1 ? (fresh ? this.#pace : Math.max(card.run.duration, 200)) : card.run.duration;
+    card.old = card.now;
+    card.at = order[(from + Math.min(stride, left)) % order.length]!;
+    card.now = this.#text(unit, card.at);
+    this.#falling.set(unit, duration);
+    this.requestUpdate();
+    if (card.at !== goal) card.timer = window.setTimeout(() => this.#run(unit, false), duration);
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
     const parts = this.#parts;
     const shown = !!this.renderRoot.querySelector('.card');
-    const text = { h: parts ? (this.#twelve ? String(parts.h % 12 || 12) : two(parts.h)) : '--', m: parts ? two(parts.m) : '--' };
     for (const unit of ['h', 'm'] as const) {
       const card = this.#cards[unit];
-      if (card.now === text[unit]) continue;
-      card.old = shown ? card.now : text[unit];
-      card.now = text[unit];
-      if (shown) this.#falling.push(unit);
+      const goal = parts ? parts[unit] : null;
+      if (card.timer) continue;
+      if (!shown || card.at === goal) {
+        card.at = goal;
+        const text = this.#text(unit, goal);
+        if (card.now !== text) card.old = card.now = text;
+        continue;
+      }
+      this.#run(unit, true);
     }
   }
 
   protected override updated(): void {
     super.updated();
-    const falling = this.#falling.splice(0);
-    const duration = this.#pace;
+    const falling = [...this.#falling];
+    this.#falling.clear();
     this.#pace = FALL;
     if (!falling.length || calm()) return;
-    for (const unit of falling) {
+    for (const [unit, duration] of falling) {
       const card = this.renderRoot.querySelector(`.card.${unit}`);
       if (!card) continue;
       const play = (part: string, frames: Keyframe[]) => {
@@ -246,10 +286,12 @@ export class NeoTimePicker extends NeoPicker {
   #card(unit: Unit) {
     const { now, old } = this.#cards[unit];
     const parts = this.#parts;
-    const half = unit === 'h' && this.#twelve && parts ? (parts.h < 12 ? 'AM' : 'PM') : '';
-    const mark = half ? html`<small>${half}</small>` : nothing;
+    const halfOf = (at: number | null | undefined) => unit === 'h' && this.#twelve && at != null ? (at < 12 ? 'AM' : 'PM') : '';
+    const half = halfOf(parts?.h);
+    // The mark is printed on the card, so it goes with the card that shows.
+    const mark = halfOf(this.#cards.h.at) ? html`<small>${halfOf(this.#cards.h.at)}</small>` : nothing;
     return html`<div class="card ${unit}" role="spinbutton" tabindex=${this.inactive ? -1 : 0} aria-label=${unit === 'h' ? texts.hour : texts.minuteOf} aria-disabled=${this.inactive ? 'true' : nothing}
-      aria-valuemin="0" aria-valuemax=${SIZE[unit] - 1} aria-valuenow=${parts ? parts[unit] : nothing} aria-valuetext=${parts ? `${now} ${half}`.trim() : texts.noValue}
+      aria-valuemin="0" aria-valuemax=${SIZE[unit] - 1} aria-valuenow=${parts ? parts[unit] : nothing} aria-valuetext=${parts ? `${this.#text(unit, parts[unit])} ${half}`.trim() : texts.noValue}
       @pointerdown=${this.#down} @pointermove=${(event: PointerEvent) => this.#drag(event, unit)} @pointerup=${this.#stop} @pointercancel=${this.#stop} @keydown=${(event: KeyboardEvent) => this.#key(event, unit)}>
       <div class="half top" aria-hidden="true">${mark}<b>${now}</b></div>
       <div class="half low" aria-hidden="true"><b>${old}</b></div>

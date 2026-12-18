@@ -133,6 +133,29 @@ test('the clock runs to now, card by card', async ({ page }) => {
   await expect(wake).not.toContainText('In steps of five minutes');
 });
 
+test('the cards only fall forward, so going back runs round', async ({ page }) => {
+  const clock = page.locator('#clock');
+  await clock.getByRole('button', { name: 'Set to now' }).click();
+  await expect(clock.locator('.card.m .half.top:not(.falls) b')).toHaveText('41');
+  const minute = clock.getByRole('spinbutton', { name: 'Minute' });
+  await minute.evaluate((card) => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    const face = card.querySelector('.half.top:not(.falls) b')!;
+    new MutationObserver(() => seen.push(face.textContent!)).observe(face, { characterData: true, childList: true, subtree: true });
+  });
+  await minute.press('ArrowDown');
+  expect(await value(page, '#clock')).toBe('09:40');
+  await expect(minute).toHaveAttribute('aria-valuetext', '40');
+  await expect(clock.locator('.card.m .half.top:not(.falls) b')).toHaveText('40', { timeout: 3000 });
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.map(Number));
+  expect(seen.length).toBeGreaterThan(5);
+  expect(seen.length).toBeLessThanOrEqual(20);
+  expect(seen.at(-1)).toBe(40);
+  // Up past 59 it goes round once, and never back.
+  expect([41, ...seen].filter((at, i, all) => i && at < all[i - 1]!)).toHaveLength(1);
+});
+
 test('a colour is mixed, taken or typed', async ({ page }) => {
   const mixer = page.locator('#mixer');
   await mixer.getByRole('button', { name: 'Green' }).click();
