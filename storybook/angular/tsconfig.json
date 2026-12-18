@@ -1,6 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "experimentalDecorators": true, "declaration": false, "resolveJsonModule": true, "types": ["node"] },
-  "angularCompilerOptions": { "strictTemplates": true },
-  "include": ["src/**/*.ts", ".storybook/*.ts", "../shared/*.ts"]
-}

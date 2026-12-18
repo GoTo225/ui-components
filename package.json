@@ -1,13 +1,14 @@
 {
-  "name": "neo",
+  "name": "stuff-by-toby",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",
-    "build:packages": "pnpm -r --filter \"./packages/*\" run build",
-    "storybook": "pnpm build:packages && pnpm --parallel --filter \"./storybook/*\" run dev:both",
-    "dev": "pnpm --filter example-web run dev",
-    "test": "playwright test"
+    "test": "pnpm neo:test",
+    "neo:build": "pnpm -r --filter @stuff-by-toby/neo-tokens --filter @stuff-by-toby/neo-elements --filter @stuff-by-toby/neo-react --filter @stuff-by-toby/neo-angular run build",
+    "neo:storybook": "pnpm neo:build && pnpm --parallel --filter \"./neo/storybook-*\" run dev:both",
+    "neo:dev": "pnpm --filter @stuff-by-toby/neo-examples run dev",
+    "neo:test": "playwright test -c neo/playwright.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",

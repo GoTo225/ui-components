@@ -1,7 +1,6 @@
+# Each design system has its own folder with its packages, Storybooks, examples and tests.
 packages:
-  - packages/*
-  - examples/*
-  - storybook/*
+  - neo/*
 
 # One version of each shared dependency for the whole repo.
 catalog:
@@ -39,6 +38,6 @@ ignoredBuiltDependencies:
   - rs-module-lexer
 
 # Storybook for Angular runs on a newer Angular than the library is built with, so it gets
-# its own copy of neo-angular, as an app would. The copy is renewed after each build.
+# its own copy of @stuff-by-toby/neo-angular, as an app would. The copy is renewed after each build.
 syncInjectedDepsAfterScripts:
   - build

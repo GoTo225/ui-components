@@ -5,7 +5,7 @@ dist-18/
 test-results/
 playwright-report/
 
-# Generated from neo-core by scripts/generate.mjs
+# Generated from @stuff-by-toby/neo-elements by neo/scripts/generate.mjs
 custom-elements.json
-packages/react/src/
-packages/angular/src/
+neo/react/src/
+neo/angular/src/

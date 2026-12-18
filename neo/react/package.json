@@ -1,0 +1,17 @@
+{
+  "name": "@stuff-by-toby/neo-react",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React 18 and 19 components for the neo design system, generated from @stuff-by-toby/neo-elements",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": { "build": "tsc -p ." },
+  "dependencies": { "@lit/react": "catalog:", "@stuff-by-toby/neo-elements": "workspace:^" },
+  "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "@types/react": "^18.0.0 || ^19.0.0" },
+  "peerDependenciesMeta": { "@types/react": { "optional": true } },
+  "devDependencies": { "@types/react": "catalog:", "react": "catalog:", "typescript": "catalog:" }
+}

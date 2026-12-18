@@ -1,0 +1,9 @@
+{
+  "name": "@stuff-by-toby/neo-examples",
+  "private": true,
+  "description": "Pages that show the neo components without a framework; the tests run against them",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "@stuff-by-toby/neo-elements": "workspace:^", "@stuff-by-toby/neo-tokens": "workspace:^" },
+  "devDependencies": { "vite": "catalog:" }
+}

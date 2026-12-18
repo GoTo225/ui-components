@@ -1,0 +1,7 @@
+{
+  "name": "@stuff-by-toby/neo-storybook-shared",
+  "private": true,
+  "description": "Example data, styles and the property descriptions both neo Storybooks share",
+  "type": "module",
+  "dependencies": { "@stuff-by-toby/neo-elements": "workspace:^" }
+}
