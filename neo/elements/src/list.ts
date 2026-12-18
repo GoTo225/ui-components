@@ -6,10 +6,12 @@ export type NeoOption = string | {
   label: string;
   /** A second, quieter line. Lists show it, short buttons do not. */
   note?: string;
+  /** An icon name, for choices that show one, such as neo-segmented. */
+  icon?: string;
   disabled?: boolean;
 };
 
-export interface Option { value: string; label: string; note?: string; disabled: boolean }
+export interface Option { value: string; label: string; note?: string; icon?: string; disabled: boolean }
 
 export const optionOf = (option: NeoOption): Option =>
   typeof option === 'string' ? { value: option, label: option, disabled: false } : { disabled: false, ...option };

@@ -264,6 +264,31 @@ test('a button group turns into a drop while it is held, and chooses when let go
   expect((await seen()).slice(2)).toEqual(['input off', 'change off', 'input home', 'change home']);
 });
 
+test('with icon-only it is a button group of squares, with the same drop', async ({ page }) => {
+  await page.evaluate(() => {
+    const group = Object.assign(document.createElement('neo-segmented'), { label: 'Text alignment', value: 'left', iconOnly: true,
+      options: [{ value: 'left', label: 'Align left', icon: 'align-left' }, { value: 'center', label: 'Align centre', icon: 'align-center' }, { value: 'right', label: 'Align right', icon: 'align-right' }] });
+    document.querySelector('.fields')!.prepend(group);
+  });
+  const group = page.locator('neo-segmented[icon-only]');
+  const radio = (name: string) => group.getByRole('radio', { name });
+  // Named by their labels, which are not shown.
+  await expect(radio('Align left')).toBeChecked();
+  await expect(group).not.toContainText('Align');
+  // As wide as its three squares, not the whole row.
+  const width = (await group.boundingBox())!.width;
+  expect(width).toBeLessThan(200);
+  for (const name of ['Align left', 'Align centre', 'Align right']) expect(Math.round((await radio(name).boundingBox())!.width)).toBe(52);
+  const middle = async (name: string) => { const box = (await radio(name).boundingBox())!; return [box.x + box.width / 2, box.y + box.height / 2] as const; };
+  await page.mouse.move(...await middle('Align left'));
+  await page.mouse.down();
+  await expect(group.locator('.held')).toBeVisible();
+  await page.mouse.move(...await middle('Align right'), { steps: 6 });
+  await page.mouse.up();
+  await expect(radio('Align right')).toBeChecked();
+  await expect(group.locator('.held')).toHaveCount(0);
+});
+
 for (const theme of ['light', 'dark']) {
   test(`the form is accessible and fits a phone, ${theme}`, async ({ page }) => {
     if (theme === 'dark') await page.getByRole('switch', { name: 'Dark theme' }).click();

@@ -1,14 +1,16 @@
-import { LitElement, css, html } from 'lit';
+import { LitElement, css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { setAttr, setLabel, setRole } from './aria.js';
 import { define } from './define.js';
+import './icon.js';
 import { optionOf, type NeoOption } from './list.js';
 import { base, innerFocus } from './styles.js';
 
 /**
  * A few choices side by side, one of them chosen. For up to five short ones.
  * While it is held, the chosen piece turns into a drop of glass and follows the finger. Letting go chooses.
+ * Choices can have an icon. With icon-only it is a button group, such as left, centre and right.
  *
  * @element neo-segmented
  * @fires {Event} input - The user chose another one
@@ -71,7 +73,12 @@ export class NeoSegmented extends LitElement {
       cursor: pointer;
       transition: color var(--neo-press);
     }
+    button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     button.now { color: var(--neo-accent); }
+    /* A button group: as wide as its icons, each one a square you can tap. */
+    :host([icon-only]) { display: inline-block; width: fit-content; max-width: 100%; justify-self: start; align-self: start; }
+    :host([icon-only]) button { flex: 0 0 52px; }
     button:disabled { color: var(--neo-muted); cursor: not-allowed; text-decoration: line-through; }
     .all .track { border-style: dashed; box-shadow: none; cursor: not-allowed; }
     .all .thumb { box-shadow: none; border: 1px dashed var(--neo-edge); }
@@ -96,6 +103,9 @@ export class NeoSegmented extends LitElement {
 
   /** Turns it off. */
   @property({ type: Boolean, reflect: true }) disabled = false;
+
+  /** Shows only the icons of the choices. Their labels are then read out, not shown. */
+  @property({ type: Boolean, reflect: true, attribute: 'icon-only' }) iconOnly = false;
 
   /** The chosen value. The attribute is the starting value. */
   @property()
@@ -189,7 +199,8 @@ export class NeoSegmented extends LitElement {
       @pointerdown=${this.#down} @pointermove=${this.#follow} @pointerup=${() => this.#drop(true)} @pointercancel=${() => this.#drop(false)}>
       <span class="thumb" style=${styleMap({ opacity: now < 0 ? '0' : '1' })}></span>
       ${options.map((option, i) => html`<button type="button" role="radio" class=${i === now ? 'now' : ''} aria-checked=${String(i === at)} tabindex=${i === tab ? 0 : -1}
-        ?disabled=${off || option.disabled} @click=${(event: MouseEvent) => this.#click(event, option.value)}>${option.label}</button>`)}
+        aria-label=${this.iconOnly && option.icon ? option.label : nothing} ?disabled=${off || option.disabled} @click=${(event: MouseEvent) => this.#click(event, option.value)}>
+        ${option.icon ? html`<neo-icon name=${option.icon}></neo-icon>` : nothing}${this.iconOnly && option.icon ? nothing : html`<span>${option.label}</span>`}</button>`)}
     </div></div>`;
   }
 }
