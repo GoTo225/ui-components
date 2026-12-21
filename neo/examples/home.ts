@@ -14,7 +14,11 @@ document.addEventListener('change', (event) => {
   const name = (target as HTMLElement & { label?: string }).label ?? '';
   const detail = event instanceof CustomEvent ? event.detail as { property: string; value: unknown } : undefined;
   const own = target as HTMLElement & { on?: boolean; value?: unknown };
-  document.getElementById('last')!.textContent = `${name}: ${detail ? `${detail.property} = ${detail.value}` : own.on ?? own.value}`;
+  // Zones and sides come as all of them; say how each one is set.
+  const value = Array.isArray(detail?.value) && detail.value.some((one) => typeof one === 'object')
+    ? detail.value.map((one: { label: string; level?: number; warmth?: number }) => `${one.label} ${one.level ?? one.warmth}`).join(', ')
+    : detail?.value;
+  document.getElementById('last')!.textContent = `${name}: ${detail ? `${detail.property} = ${value}` : own.on ?? own.value}`;
 });
 
 const scenes = [...document.querySelectorAll<NeoScene>('neo-scene')];
@@ -54,3 +58,7 @@ document.querySelector<NeoRule>('neo-rule')!.addEventListener('change', (event) 
   };
   rule.note = `When ${say(rule.triggers, rule.trigger)}${rule.condition === 'always' ? '' : ` and ${say(rule.conditions, rule.condition)}`}: ${say(rule.actions, rule.action)}.`;
 });
+
+document.addEventListener('neo-test', () => { last.textContent = 'Smoke alarms: testing'; });
+document.addEventListener('neo-hush', () => { last.textContent = 'Smoke alarms: hushed'; });
+document.addEventListener('neo-action', () => { last.textContent = 'Water filter: ordered'; });

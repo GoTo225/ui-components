@@ -80,6 +80,14 @@ export { NeoWatering, type NeoZone } from './watering.js';
 export { NeoCooker } from './cooker.js';
 export { NeoDispenser } from './dispenser.js';
 export { NeoNetwork } from './network.js';
+export { NeoCooktop, type NeoCookZone } from './cooktop.js';
+export { NeoBrewer } from './brewer.js';
+export { NeoMixer } from './mixer.js';
+export { NeoTap } from './tap.js';
+export { NeoWaterFilter } from './water-filter.js';
+export { NeoSmoke, type NeoDetector } from './smoke.js';
+export { NeoFireplace } from './fireplace.js';
+export { NeoBed, type NeoBedPosition, type NeoBedSide } from './bed.js';
 export type { NeoChangeDetail } from './device.js';
 
 // Language

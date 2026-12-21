@@ -128,6 +128,34 @@
       <div><h2>Hot water</h2><neo-thermostat label="Hot water" kind="boiler" target="55" current="51"></neo-thermostat></div>
     </div>
 
+    <h2>Kitchen and comfort</h2>
+    <div class="columns">
+      <div>
+        <h2>Cooktop</h2>
+        <neo-cooktop label="Cooktop" zones='[{"value":"back-left","label":"Back left","level":0},{"value":"back-right","label":"Back right","level":6},{"value":"front-left","label":"Front left","level":0,"hot":true},{"value":"front-right","label":"Front right","level":3}]'></neo-cooktop>
+        <h2>Coffee maker</h2>
+        <neo-brewer label="Coffee maker" drink="coffee" strength="3" note="120 ml" drinks='[{"value":"espresso","label":"Espresso"},{"value":"coffee","label":"Coffee"},{"value":"mug","label":"Mug"}]'></neo-brewer>
+        <h2>Blender</h2>
+        <neo-mixer label="Blender" programme="smoothie" speed="6" note="Smoothie, 60 s" programmes='[{"value":"smoothie","label":"Smoothie"},{"value":"ice","label":"Crush ice"},{"value":"soup","label":"Soup"},{"value":"manual","label":"Manual"}]'></neo-mixer>
+      </div>
+      <div>
+        <h2>Faucet</h2>
+        <neo-tap label="Kitchen faucet" amount="500" mode="warm" amounts='[{"value":"250","label":"250 ml"},{"value":"500","label":"500 ml"},{"value":"1000","label":"1 l"},{"value":"2000","label":"2 l"}]' modes='[{"value":"cold","label":"Cold"},{"value":"warm","label":"Warm"},{"value":"hot","label":"Hot"}]'></neo-tap>
+        <h2>Shower</h2>
+        <neo-tap label="Shower" kind="shower" temperature="38" mode="normal" modes='[{"value":"eco","label":"Eco"},{"value":"normal","label":"Normal"},{"value":"rain","label":"Rain"}]'></neo-tap>
+        <h2>Water filter</h2>
+        <neo-water-filter label="Water filter" heading="Drinking water filter" life="62" note="Lasts about 4 more months" quality="Water quality: good, 38 ppm" salt="18" salt-note="add 10 kg this week" regenerate action="Order a filter"></neo-water-filter>
+      </div>
+      <div>
+        <h2>Smoke alarms</h2>
+        <neo-smoke label="Smoke alarms" detectors='[{"value":"kitchen","label":"Kitchen","kind":"smoke","state":"clear","battery":92},{"value":"hall","label":"Hall","kind":"both","state":"clear","battery":78},{"value":"bedroom","label":"Bedroom","kind":"smoke","state":"clear","battery":14}]'></neo-smoke>
+        <h2>Fireplace</h2>
+        <neo-fireplace label="Fireplace" flame="3" note="Cold, pilot on" timer="2" timers='[{"value":"","label":"No timer"},{"value":"1","label":"1 h"},{"value":"2","label":"2 h"},{"value":"4","label":"4 h"}]'></neo-fireplace>
+        <h2>Bed</h2>
+        <neo-bed label="Bed" position="read" prewarm prewarm-time="22:30" positions='[{"value":"flat","label":"Flat"},{"value":"read","label":"Read","head":32,"foot":8},{"value":"tv","label":"TV","head":45,"foot":14},{"value":"zero","label":"Zero G","head":20,"foot":30}]' sides='[{"value":"left","label":"Left side","warmth":3},{"value":"right","label":"Right side","warmth":1}]'></neo-bed>
+      </div>
+    </div>
+
     <div class="columns">
       <div><h2>Curtain</h2><neo-cover label="Bedroom curtain" kind="curtain" closed="40"></neo-cover></div>
       <div><h2>Garage</h2><neo-cover label="Garage door" kind="door" closed="70"></neo-cover></div>

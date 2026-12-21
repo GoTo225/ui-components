@@ -1,4 +1,4 @@
-import type { NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
+import type { NeoBedPosition, NeoBedSide, NeoCookZone, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
 
 export const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -92,3 +92,28 @@ export const saves: NeoOption[] = [{ value: 'copy', label: 'Save as a copy' }, {
 const daysAgo = (n: number) => { const now = new Date(); return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - n)).toISOString().slice(0, 10); };
 export const dailyStart = daysAgo(111);
 export const daily = Array.from({ length: 112 }, (_, i) => (i === 40 || i === 41 ? null : Math.round((3.6 + 3.2 * i / 112 + 1.5 * (((i * 7) % 11) / 10)) * 10) / 10));
+
+export const cookZones: NeoCookZone[] = [
+  { value: 'back-left', label: 'Back left', level: 0 },
+  { value: 'back-right', label: 'Back right', level: 6 },
+  { value: 'front-left', label: 'Front left', level: 0, hot: true },
+  { value: 'front-right', label: 'Front right', level: 3 },
+];
+export const drinks: NeoOption[] = [{ value: 'espresso', label: 'Espresso' }, { value: 'coffee', label: 'Coffee' }, { value: 'mug', label: 'Mug' }];
+export const programmes: NeoOption[] = [{ value: 'smoothie', label: 'Smoothie' }, { value: 'ice', label: 'Crush ice' }, { value: 'soup', label: 'Soup' }, { value: 'manual', label: 'Manual' }];
+export const amounts: NeoOption[] = [{ value: '250', label: '250 ml' }, { value: '500', label: '500 ml' }, { value: '1000', label: '1 l' }, { value: '2000', label: '2 l' }];
+export const waters: NeoOption[] = [{ value: 'cold', label: 'Cold' }, { value: 'warm', label: 'Warm' }, { value: 'hot', label: 'Hot' }];
+export const sprays: NeoOption[] = [{ value: 'eco', label: 'Eco' }, { value: 'normal', label: 'Normal' }, { value: 'rain', label: 'Rain' }];
+export const detectors: NeoDetector[] = [
+  { value: 'kitchen', label: 'Kitchen', kind: 'smoke', state: 'clear', battery: 92 },
+  { value: 'hall', label: 'Hall', kind: 'both', state: 'clear', battery: 78 },
+  { value: 'bedroom', label: 'Bedroom', kind: 'smoke', state: 'clear', battery: 14 },
+];
+export const fireTimers: NeoOption[] = [{ value: '', label: 'No timer' }, { value: '1', label: '1 h' }, { value: '2', label: '2 h' }, { value: '4', label: '4 h' }];
+export const bedPositions: NeoBedPosition[] = [
+  { value: 'flat', label: 'Flat' },
+  { value: 'read', label: 'Read', head: 32, foot: 8 },
+  { value: 'tv', label: 'TV', head: 45, foot: 14 },
+  { value: 'zero', label: 'Zero G', head: 20, foot: 30 },
+];
+export const bedSides: NeoBedSide[] = [{ value: 'left', label: 'Left side', warmth: 3 }, { value: 'right', label: 'Right side', warmth: 1 }];
