@@ -61,4 +61,5 @@ document.querySelector<NeoRule>('neo-rule')!.addEventListener('change', (event) 
 
 document.addEventListener('neo-test', () => { last.textContent = 'Smoke alarms: testing'; });
 document.addEventListener('neo-hush', () => { last.textContent = 'Smoke alarms: hushed'; });
+document.addEventListener('neo-release', () => { last.textContent = 'Multicooker: letting the steam out'; });
 document.addEventListener('neo-action', () => { last.textContent = 'Water filter: ordered'; });

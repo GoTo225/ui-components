@@ -30,4 +30,10 @@ export const Awning: StoryObj<Args> = { args: { label: 'Terrace awning', kind: '
 
 export const Valve: StoryObj<Args> = { args: { label: 'Main water valve', kind: 'valve', closed: 30 } };
 
+export const Pergola: StoryObj<Args> = { args: { label: 'Pergola', kind: 'pergola', closed: 50 } };
+
+export const Closet: StoryObj<Args> = { args: { label: 'Bedroom closet', kind: 'closet', closed: 0, closing: false } };
+
+export const Drawer: StoryObj<Args> = { args: { label: 'Desk drawer', kind: 'drawer', closed: 100 } };
+
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };

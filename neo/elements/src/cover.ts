@@ -12,8 +12,9 @@ import { base, card, innerFocus } from './styles.js';
 import { fill, texts } from './texts.js';
 
 /**
- * Something that opens and closes: a blind, a curtain, a garage door, a gate, a window, an awning, a water valve.
- * Drag on the picture.
+ * Something that opens and closes: a blind, a curtain, a garage door, a gate, a window, an awning, a water valve,
+ * the louvres of a pergola. Drag on the picture. A closet or a drawer opens with a tap and closes only while
+ * held: it stops when you let go, so that it never shuts on fingers.
  *
  * @element neo-cover
  * @slot - Your own picture of the view outside
@@ -69,6 +70,37 @@ export class NeoCover extends NeoDevice {
     .lever { transform-origin: 160px 105px; transform: rotate(calc(-90deg * var(--at))); }
     .flow, .lever { transition: transform var(--neo-open) var(--neo-ease); }
     .held .flow, .held .lever { transition: none; }
+    /* The louvres of a pergola, seen from below: closed, they lie flat and cover the sky. */
+    .louvres { inset: 0; display: flex; justify-content: space-around; padding: 0 4%; }
+    .louvres i { width: calc(100% / 8 * (.14 + .86 * var(--at))); background: linear-gradient(90deg, #AEBAB5, #E6ECEA 45%, #C3CDC9); box-shadow: 0 0 6px rgba(0, 0, 0, .3); transition: width var(--neo-open) var(--neo-ease); }
+    .held .louvres i { transition: none; }
+    .small { display: flex; align-items: center; gap: 18px; }
+    .small .pic { position: relative; flex: none; width: 88px; height: 72px; overflow: hidden; border: 1px solid var(--neo-edge); border-radius: 18px; box-shadow: var(--neo-sunk-1); }
+    .small .pic i { position: absolute; border-radius: 10px; background: var(--neo-ground); box-shadow: var(--neo-raised-1); transition: transform var(--neo-open) var(--neo-ease), width var(--neo-open) var(--neo-ease); }
+    .closet i { inset: 8px 8px 8px auto; width: calc(18px + 54px * var(--at)); }
+    .drawer i { inset: 14px 10px; transform: translateX(calc(-38px * (1 - var(--at)))); }
+    .small .say { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .small .say b { display: block; font-weight: 700; }
+    .small .say span { color: var(--neo-muted); }
+    .small .go { flex: none; }
+    .shut {
+      position: relative;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: var(--neo-radius);
+      background: var(--neo-ground);
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: var(--neo-raised-1);
+      cursor: pointer;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      transition: box-shadow var(--neo-press) var(--neo-ease), transform var(--neo-press) var(--neo-ease);
+    }
+    .shut[aria-pressed=true] { transform: scale(.97); box-shadow: var(--neo-sunk-1); color: var(--neo-accent); }
+    .shut:disabled { transform: none; border: 1px dashed var(--neo-edge); box-shadow: none; color: var(--neo-muted); cursor: not-allowed; }
+    .small + p { margin: 14px 0 0; color: var(--neo-muted); font-size: 15px; }
     .row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
     .row b { margin-inline-start: auto; font-weight: 700; text-align: end; }
     neo-slider { margin-top: 14px; }
@@ -76,7 +108,7 @@ export class NeoCover extends NeoDevice {
   `];
 
   /** What it looks like, and which way it moves. An awning counts as closed when it is rolled in. */
-  @property() kind: 'blind' | 'curtain' | 'door' | 'shutter' | 'gate' | 'window' | 'awning' | 'valve' = 'blind';
+  @property() kind: 'blind' | 'curtain' | 'door' | 'shutter' | 'gate' | 'window' | 'awning' | 'valve' | 'pergola' | 'closet' | 'drawer' = 'blind';
 
   /** How far it is closed, from 0 to 100. */
   @property({ type: Number }) closed = 0;
@@ -84,11 +116,14 @@ export class NeoCover extends NeoDevice {
   /** The angle of the slats, from 0 to 90. Only a blind has them; leave it out if yours do not turn. */
   @property({ type: Number }) tilt: number | undefined;
 
+  /** A closet or drawer closes now, while the button is held. */
+  @property({ type: Boolean, reflect: true }) closing = false;
+
   @state() private held = false;
   #before = 0;
 
   /** It moves from the sides, so that a finger can still scroll the page up and down. */
-  get #sideways(): boolean { return ['curtain', 'shutter', 'gate', 'window'].includes(this.kind); }
+  get #sideways(): boolean { return ['curtain', 'shutter', 'gate', 'window', 'pergola'].includes(this.kind); }
 
   get #text(): string {
     if (this.kind === 'awning') {
@@ -112,6 +147,9 @@ export class NeoCover extends NeoDevice {
       shutter: 1 - Math.abs(x - .5) * 2,
       gate: x,
       window: (x - .2) / .8, // open, it still covers a fifth
+      pergola: x,
+      closet: x,
+      drawer: x,
       awning: 1 - (y - .1) / .82,
       // The lever points at the finger: along the pipe is open, across is closed.
       valve: Math.atan2(Math.abs(y - .5) * box.height, Math.abs(x - .5) * box.width) / (Math.PI / 2),
@@ -162,6 +200,7 @@ export class NeoCover extends NeoDevice {
   #sheet() {
     if (this.kind === 'curtain' || this.kind === 'shutter') return html`<span class="sheet ${this.kind} left"></span><span class="sheet ${this.kind} right"></span>`;
     if (this.kind === 'gate' || this.kind === 'window' || this.kind === 'awning') return html`<span class="sheet ${this.kind}"></span>`;
+    if (this.kind === 'pergola') return html`<div class="sheet louvres">${Array.from({ length: 8 }, () => html`<i></i>`)}</div>`;
     if (this.kind === 'door') return html`<div class="sheet door">${[1, 2, 3, 4].map(() => html`<i></i>`)}</div>`;
     return html`<div class="sheet blind">${Array.from({ length: 14 }, () => html`<i></i>`)}</div>`;
   }
@@ -180,12 +219,35 @@ export class NeoCover extends NeoDevice {
       <path d="M140 164h40M147 174h26M136 184h48M151 194h18" stroke="#FFF3D0" stroke-width="2.5" stroke-linecap="round" opacity=".75"></path>`;
   }
 
+  #close(on: boolean): void {
+    if (on === this.closing || (on && (this.disabled || this.closed >= 100))) return;
+    this.commitOnce('closing', on);
+  }
+
+  /** A closet or a drawer: small, with a button. */
+  #small() {
+    const open = this.closed < 100;
+    return html`<div class="small">
+      <div class="pic ${this.kind}" aria-hidden="true" style=${styleMap({ '--at': String(clamp(this.closed, 0, 100) / 100) })}><i></i></div>
+      <div class="say" aria-live="polite"><b>${this.label}</b><span>${this.closing ? texts.closing : this.#text}</span></div>
+      ${open
+        ? html`<button type="button" class="shut go" aria-pressed=${String(this.closing)} aria-describedby="how" ?disabled=${this.disabled}
+            @pointerdown=${(event: PointerEvent) => { if (!event.button) { (event.currentTarget as Element).setPointerCapture(event.pointerId); this.#close(true); } }}
+            @pointerup=${() => this.#close(false)} @pointercancel=${() => this.#close(false)} @lostpointercapture=${() => this.#close(false)}
+            @keydown=${(event: KeyboardEvent) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); if (!event.repeat) this.#close(true); } }}
+            @keyup=${() => this.#close(false)} @blur=${() => this.#close(false)} @contextmenu=${(event: Event) => event.preventDefault()}>${texts.holdToClose}</button>`
+        : html`<neo-button class="go" ?disabled=${this.disabled} @click=${() => this.#go(0)}>${texts.open}</neo-button>`}
+    </div>
+    ${open ? html`<p id="how">${texts.stopsWhenLetGo}</p>` : nothing}`;
+  }
+
   protected override render() {
+    if (this.kind === 'closet' || this.kind === 'drawer') return this.#small();
     const valve = this.kind === 'valve';
     const awning = this.kind === 'awning';
     const [open, close] = {
       blind: ['up', 'down'], door: ['up', 'down'], awning: ['down', 'up'], curtain: ['apart', 'together'], shutter: ['apart', 'together'],
-      gate: ['left', 'right'], window: ['left', 'right'], valve: ['drop', 'close'],
+      gate: ['left', 'right'], window: ['left', 'right'], valve: ['drop', 'close'], pergola: ['sun', 'together'],
     }[this.kind] as [string, string];
     const button = (label: string, icon: string, to: number) => html`<neo-button icon-only aria-label=${label} ?disabled=${this.disabled} @click=${() => this.#go(to)}><neo-icon name=${icon}></neo-icon></neo-button>`;
     const slat = this.tilt === undefined ? 1 : Math.sin((90 - clamp(this.tilt, 0, 90)) * Math.PI / 180);

@@ -156,6 +156,33 @@
       </div>
     </div>
 
+    <h2>More of the devices</h2>
+    <div class="columns">
+      <div>
+        <h2>Multicooker</h2>
+        <neo-cooker label="Multicooker" kind="multicooker" programme="pressure" pressure="low" timer="20" pressurised
+          programmes='[{"value":"pressure","label":"Pressure cook"},{"value":"slow","label":"Slow cook"},{"value":"rice","label":"Rice"},{"value":"yogurt","label":"Yogurt"},{"value":"steam","label":"Steam"}]'
+          pressures='[{"value":"low","label":"Low"},{"value":"high","label":"High"}]'></neo-cooker>
+        <h2>Sources and sound</h2>
+        <neo-media label="Living room soundbar" icon="tv" heading="Living room" note="News at 20:00" volume="22" source="tv" sound="film" voice
+          sources='[{"value":"tv","label":"TV"},{"value":"hdmi1","label":"Game console"},{"value":"hdmi2","label":"Streaming box"},{"value":"bt","label":"Bluetooth"}]'
+          sounds='[{"value":"film","label":"Film"},{"value":"music","label":"Music"},{"value":"night","label":"Night"},{"value":"voice","label":"Voice"}]'></neo-media>
+      </div>
+      <div>
+        <h2>Pergola</h2>
+        <neo-cover label="Pergola" kind="pergola" closed="50"></neo-cover>
+        <h2>Closet and drawer</h2>
+        <neo-cover label="Bedroom closet" kind="closet" closed="0"></neo-cover>
+        <neo-cover label="Desk drawer" kind="drawer" closed="100" style="margin-top: 16px"></neo-cover>
+      </div>
+      <div>
+        <h2>Pump and air freshener</h2>
+        <neo-device-tile label="Pond pump" icon="drop" status="Running, 1 200 l an hour" on></neo-device-tile>
+        <neo-level-tile label="Hall air freshener" level="light" note="Refill at 12 %, about 3 weeks left" style="margin-top: 16px"
+          levels='[{"value":"off","label":"Off"},{"value":"light","label":"Light"},{"value":"medium","label":"Medium"},{"value":"strong","label":"Strong"}]'></neo-level-tile>
+      </div>
+    </div>
+
     <div class="columns">
       <div><h2>Curtain</h2><neo-cover label="Bedroom curtain" kind="curtain" closed="40"></neo-cover></div>
       <div><h2>Garage</h2><neo-cover label="Garage door" kind="door" closed="70"></neo-cover></div>

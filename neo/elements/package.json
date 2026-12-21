@@ -41,6 +41,7 @@
     "./dist/smoke.js",
     "./dist/fireplace.js",
     "./dist/bed.js",
+    "./dist/level-tile.js",
     "./dist/cover.js",
     "./dist/cycle.js",
     "./dist/date-range.js",

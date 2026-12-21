@@ -146,7 +146,7 @@ test.describe('smart home', () => {
     await page.locator('neo-fan').getByRole('radio', { name: 'Auto' }).click();
     await page.locator('neo-fan').getByRole('switch').click();
     await page.locator('neo-alarm').getByRole('radio', { name: 'Away' }).click();
-    const media = page.locator('neo-media');
+    const media = page.locator('neo-media').first();
     await media.getByRole('button', { name: 'Pause' }).click();
     await media.getByRole('button', { name: 'Next' }).click();
     await media.getByRole('button', { name: 'Play on Kitchen speaker' }).click();
@@ -487,7 +487,7 @@ test.describe('more of the home', () => {
   });
 
   test('a speaker shows its cover, or its icon when that fails', async ({ page }) => {
-    const media = page.locator('neo-media');
+    const media = page.locator('neo-media').first();
     await expect(media.locator('img')).toBeVisible();
     await media.getByRole('button', { name: 'Mute' }).click();
     await expect(media).toHaveAttribute('muted');

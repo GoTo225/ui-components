@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { NeoCooker } from '@stuff-by-toby/neo-angular';
 import { fn } from 'storybook/test';
+import { cookProgrammes, pressures } from '../../storybook-shared/examples';
 import { bind, describeAngular } from './describe';
 
 type Args = Partial<NeoCooker> & { input: () => void; change: () => void };
@@ -25,5 +26,9 @@ export const Microwave: StoryObj<Args> = { args: { label: 'Microwave', kind: 'mi
 export const Fryer: StoryObj<Args> = { args: { label: 'Air fryer', kind: 'fryer', modes: [], timer: 18 } };
 
 export const WaterBath: StoryObj<Args> = { args: { label: 'Water bath', kind: 'waterbath', temperature: 56.5, modes: [], timer: 90 } };
+
+export const Multicooker: StoryObj<Args> = { args: { label: 'Multicooker', kind: 'multicooker', modes: [], programmes: cookProgrammes, programme: 'pressure', pressures, pressure: 'low', timer: 20, pressurised: true } };
+
+export const Dehydrator: StoryObj<Args> = { args: { label: 'Dehydrator', kind: 'dehydrator', temperature: 55, modes: [], timer: 480 } };
 
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };

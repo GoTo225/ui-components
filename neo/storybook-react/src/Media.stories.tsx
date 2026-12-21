@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { NeoMedia } from '@stuff-by-toby/neo-react';
 import { fn } from 'storybook/test';
-import { coverArt, outputs } from '../../storybook-shared/examples';
+import { coverArt, outputs, mediaSources, soundModes } from '../../storybook-shared/examples';
 import { describeReact } from './describe';
 
 type Args = ComponentProps<typeof NeoMedia>;
@@ -22,5 +22,7 @@ export const Paused: StoryObj<Args> = { args: { playing: false, status: 'Paused'
 export const Television: StoryObj<Args> = { args: { label: 'Living room TV', icon: 'tv', picture: '', heading: 'The Long Winter', note: 'Season 2, part 4', status: 'Playing on Living room TV', output: 'tv' } };
 
 export const Muted: StoryObj<Args> = { args: { muted: true } };
+
+export const Soundbar: StoryObj<Args> = { args: { label: 'Living room soundbar', icon: 'tv', picture: '', heading: 'Living room', note: 'News at 20:00', status: '', playing: false, volume: 22, outputs: [], sources: mediaSources, source: 'tv', sounds: soundModes, sound: 'film', voice: true } };
 
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };

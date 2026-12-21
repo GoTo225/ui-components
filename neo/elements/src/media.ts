@@ -5,6 +5,8 @@ import { define } from './define.js';
 import { NeoDevice } from './device.js';
 import './icon.js';
 import { chooser, chooserStyles } from './parts.js';
+import './segmented.js';
+import './switch.js';
 import type { NeoOption } from './list.js';
 import './slider.js';
 import type { NeoSlider } from './slider.js';
@@ -12,7 +14,8 @@ import { base, card, innerFocus } from './styles.js';
 import { texts } from './texts.js';
 
 /**
- * Controls what is playing on a speaker or a TV. For the keys of a TV there is neo-remote.
+ * Controls what is playing on a speaker, a TV, a soundbar, a receiver, a streaming box or a game console:
+ * what it plays from, and how it sounds. For the keys of a TV there is neo-remote.
  *
  * @element neo-media
  * @slot cover - Your own picture, instead of the one from the picture attribute
@@ -52,6 +55,8 @@ export class NeoMedia extends NeoDevice {
     .volume { display: flex; align-items: center; gap: 14px; }
     .volume neo-slider { flex: 1; min-width: 0; }
     .chooser { margin-top: 6px; }
+    neo-segmented { display: block; margin-top: 14px; }
+    neo-switch { display: flex; margin-top: 14px; }
   `];
 
   /** The address of the cover picture. Without one, or when it cannot be loaded, the icon is shown. */
@@ -84,6 +89,21 @@ export class NeoMedia extends NeoDevice {
   /** Where it can play: strings, or objects with value and label. Without any, there is no choice. As an attribute it is JSON. */
   @property({ type: Array }) outputs: NeoOption[] = [];
 
+  /** What it plays from, for example an input of a receiver or an app. One of sources. */
+  @property() source = '';
+
+  /** What it can play from: strings, or objects with value and label. Without any, there is no choice. As an attribute it is JSON. */
+  @property({ type: Array }) sources: NeoOption[] = [];
+
+  /** How it sounds, one of sounds. */
+  @property() sound = '';
+
+  /** How it can sound, for example film, music, night: strings, or objects with value and label. As an attribute it is JSON. */
+  @property({ type: Array }) sounds: NeoOption[] = [];
+
+  /** Makes voices louder. Leave it out if it cannot. */
+  @property({ type: Boolean }) voice: boolean | undefined;
+
   @state() private broken = false;
 
   protected override willUpdate(changes: PropertyValues<this>): void {
@@ -95,6 +115,7 @@ export class NeoMedia extends NeoDevice {
   }
 
   protected override render() {
+    const take = (property: 'sound' | 'voice') => (event: Event) => this.take(property, event);
     return html`
       <div class="top">
         <div class="cover"><slot name="cover">${this.picture && !this.broken ? html`<img src=${this.picture} alt="" @error=${() => { this.broken = true; }}>` : html`<neo-icon name=${this.icon}></neo-icon>`}</slot></div>
@@ -109,6 +130,9 @@ export class NeoMedia extends NeoDevice {
       <neo-slider label=${texts.volume} unit="%" .value=${this.volume} ?disabled=${this.disabled}
         @input=${(event: Event) => this.commit('volume', (event.target as NeoSlider).value, 'input', event)}
         @change=${(event: Event) => this.commit('volume', (event.target as NeoSlider).value, 'change', event)}></neo-slider></div>
+      ${this.sources.length ? chooser({ label: texts.source, options: this.sources, value: this.source, disabled: this.disabled, icon: 'source', pick: (value) => this.commitOnce('source', value) }) : nothing}
+      ${this.sounds.length > 1 ? html`<neo-segmented label=${texts.sound} .options=${this.sounds} .value=${this.sound} ?disabled=${this.disabled} @input=${take('sound')} @change=${take('sound')}></neo-segmented>` : nothing}
+      ${this.voice === undefined ? nothing : html`<neo-switch .checked=${this.voice} ?disabled=${this.disabled} @input=${take('voice')} @change=${take('voice')}>${texts.louderVoices}</neo-switch>`}
       ${this.outputs.length ? chooser({ label: texts.output, options: this.outputs, value: this.output, disabled: this.disabled, icon: this.icon, pick: (value) => this.commitOnce('output', value) }) : nothing}`;
   }
 }

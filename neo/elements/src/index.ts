@@ -88,6 +88,7 @@ export { NeoWaterFilter } from './water-filter.js';
 export { NeoSmoke, type NeoDetector } from './smoke.js';
 export { NeoFireplace } from './fireplace.js';
 export { NeoBed, type NeoBedPosition, type NeoBedSide } from './bed.js';
+export { NeoLevelTile } from './level-tile.js';
 export type { NeoChangeDetail } from './device.js';
 
 // Language

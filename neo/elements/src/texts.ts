@@ -233,6 +233,17 @@ export const texts = {
   cooler: 'Cooler',
   prewarm: 'Warm the bed before {time}',
   prewarmFirst: 'Warm the bed first',
+  pressure: 'Pressure',
+  lessPressure: 'Less pressure',
+  morePressure: 'More pressure',
+  underPressure: 'Under pressure, lid locked',
+  holdToRelease: 'Hold the button to let the steam out',
+  releaseSteam: 'Let the steam out',
+  holdToClose: 'Hold to close',
+  closing: 'Closing',
+  stopsWhenLetGo: 'Closing stops when you let go.',
+  sound: 'Sound',
+  louderVoices: 'Louder voices',
 };
 
 export type NeoTexts = typeof texts;

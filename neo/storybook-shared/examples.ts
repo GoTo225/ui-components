@@ -117,3 +117,9 @@ export const bedPositions: NeoBedPosition[] = [
   { value: 'zero', label: 'Zero G', head: 20, foot: 30 },
 ];
 export const bedSides: NeoBedSide[] = [{ value: 'left', label: 'Left side', warmth: 3 }, { value: 'right', label: 'Right side', warmth: 1 }];
+
+export const cookProgrammes: NeoOption[] = [{ value: 'pressure', label: 'Pressure cook' }, { value: 'slow', label: 'Slow cook' }, { value: 'rice', label: 'Rice' }, { value: 'yogurt', label: 'Yogurt' }, { value: 'steam', label: 'Steam' }];
+export const pressures: NeoOption[] = [{ value: 'low', label: 'Low' }, { value: 'high', label: 'High' }];
+export const mediaSources: NeoOption[] = [{ value: 'tv', label: 'TV' }, { value: 'hdmi1', label: 'Game console' }, { value: 'hdmi2', label: 'Streaming box' }, { value: 'bt', label: 'Bluetooth' }];
+export const soundModes: NeoOption[] = [{ value: 'film', label: 'Film' }, { value: 'music', label: 'Music' }, { value: 'night', label: 'Night' }, { value: 'voice', label: 'Voice' }];
+export const freshener: NeoOption[] = [{ value: 'off', label: 'Off' }, { value: 'light', label: 'Light' }, { value: 'medium', label: 'Medium' }, { value: 'strong', label: 'Strong' }];

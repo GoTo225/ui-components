@@ -213,3 +213,67 @@ test.describe('with a finger', () => {
     await expect(fire).toHaveAttribute('aria-valuenow', '5');
   });
 });
+
+test.describe('more of the devices', () => {
+  test('a multicooker chooses its programme and pressure, and lets steam out only by holding', async ({ page }) => {
+    const cooker = page.locator('neo-cooker[kind=multicooker]');
+    await cooker.getByRole('button', { name: 'Programme Pressure cook' }).click();
+    await page.getByRole('menuitem', { name: 'Slow cook' }).click();
+    await expect(last(page)).toHaveText('Multicooker: programme = slow');
+    await cooker.getByRole('button', { name: 'More pressure' }).click();
+    await expect(cooker.getByRole('group', { name: 'Pressure' })).toContainText('High');
+    await expect(cooker.getByRole('button', { name: 'More pressure' })).toBeDisabled();
+    await expect(last(page)).toHaveText('Multicooker: pressure = high');
+    const vent = cooker.getByRole('button', { name: 'Let the steam out' });
+    await vent.click();
+    await expect(last(page)).not.toHaveText('Multicooker: letting the steam out');
+    await vent.click({ delay: 900 });
+    await expect(last(page)).toHaveText('Multicooker: letting the steam out');
+  });
+
+  test('a soundbar chooses its source and sound', async ({ page }) => {
+    const media = page.locator('neo-media[icon=tv]');
+    await media.getByRole('button', { name: 'Source TV' }).click();
+    await page.getByRole('menuitem', { name: 'Game console' }).click();
+    await expect(last(page)).toHaveText('Living room soundbar: source = hdmi1');
+    await media.getByRole('radio', { name: 'Night' }).click();
+    await expect(last(page)).toHaveText('Living room soundbar: sound = night');
+    await media.getByRole('switch', { name: 'Louder voices' }).click();
+    await expect(last(page)).toHaveText('Living room soundbar: voice = false');
+  });
+
+  test('pergola louvres are dragged sideways', async ({ page }) => {
+    const pergola = page.locator('neo-cover[kind=pergola]').getByRole('slider', { name: 'Pergola' });
+    await drag(page, pergola, [.5, .5], [-.1, .5]);
+    await expect(pergola).toHaveAttribute('aria-valuetext', 'Open');
+    await pergola.press('End');
+    await expect(pergola).toHaveAttribute('aria-valuetext', 'Closed');
+  });
+
+  test('a closet closes only while held, and opens with a tap', async ({ page }) => {
+    const closet = page.locator('neo-cover[kind=closet]');
+    const shut = closet.getByRole('button', { name: 'Hold to close' });
+    await shut.scrollIntoViewIfNeeded();
+    const box = (await shut.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(closet).toHaveAttribute('closing');
+    await expect(closet).toContainText('Closing');
+    await page.mouse.up();
+    await expect(closet).not.toHaveAttribute('closing');
+    await expect(last(page)).toHaveText('Bedroom closet: closing = false');
+
+    const drawer = page.locator('neo-cover[kind=drawer]');
+    await expect(drawer).toContainText('Closed');
+    await drawer.getByRole('button', { name: 'Open' }).click();
+    await expect(last(page)).toHaveText('Desk drawer: closed = 0');
+    await expect(drawer.getByRole('button', { name: 'Hold to close' })).toBeVisible();
+  });
+
+  test('an air freshener chooses its level', async ({ page }) => {
+    const tile = page.locator('neo-level-tile');
+    await tile.getByRole('radio', { name: 'Strong' }).click();
+    await expect(last(page)).toHaveText('Hall air freshener: level = strong');
+    await expect(tile).toContainText('Strong');
+  });
+});
