@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo layout and containers</title>
+</head>
+<body>
+  <main class="wide">
+    <header class="bar">
+      <h1>Layout and containers</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </header>
+    <p><output id="last">Nothing changed yet</output></p>
+
+    <div class="columns">
+      <div>
+        <h2>Card</h2>
+        <neo-card heading="Living room" note="21.5°, humidity 44%">
+          <neo-switch checked>Night mode</neo-switch>
+          <neo-button slot="actions">Details</neo-button>
+          <neo-button slot="actions" variant="primary">Comfort</neo-button>
+        </neo-card>
+        <h2>Panel</h2>
+        <neo-panel heading="Water heater" collapsible>
+          <p style="margin: 0">Heats to 55° every morning and rests while nobody is home.</p>
+        </neo-panel>
+        <h2>Fieldset</h2>
+        <neo-fieldset legend="Night rules" collapsible>
+          <neo-switch checked>Lower at night</neo-switch>
+          <neo-switch>Mute alerts</neo-switch>
+        </neo-fieldset>
+      </div>
+      <div>
+        <h2>Tabs</h2>
+        <neo-tabs id="tabs" label="Schedule" value="day" tabs='[{"value":"day","label":"Day"},{"value":"week","label":"Week"},{"value":"month","label":"Month"}]'>
+          <neo-card data-tab="day" heading="Comfort from 06:30" note="Holds 21.5° until 22:00, then drops to 17°."></neo-card>
+          <neo-card data-tab="week" heading="Away on Saturday" note="Eco all day, back to comfort on Sunday at 16:00."></neo-card>
+          <neo-card data-tab="month" heading="Holiday from the 27th" note="Frost protection only, for six days."></neo-card>
+        </neo-tabs>
+        <h2>Accordion</h2>
+        <neo-accordion>
+          <neo-accordion-item heading="When does Eco start?" open>Thirty minutes after the last person leaves.</neo-accordion-item>
+          <neo-accordion-item heading="What does frost protection do?">It keeps every room above 7°, so that no pipe freezes.</neo-accordion-item>
+          <neo-accordion-item heading="Can guests change the heating?">Only in the rooms you share with them.</neo-accordion-item>
+        </neo-accordion>
+      </div>
+      <div>
+        <h2>Carousel</h2>
+        <neo-carousel id="carousel" label="Scenes">
+          <neo-card heading="Good morning" note="Blinds up, bathroom warm"></neo-card>
+          <neo-card heading="Leaving home" note="Lights off, heating to Eco, doors locked"></neo-card>
+          <neo-card heading="Movie night" note="Lights dim, blinds down, TV on"></neo-card>
+        </neo-carousel>
+        <h2>Toolbar</h2>
+        <neo-toolbar label="Floor plan">
+          <neo-toggle-button icon-only aria-label="Select" pressed><neo-icon name="move"></neo-icon></neo-toggle-button>
+          <neo-toggle-button icon-only aria-label="Draw walls"><neo-icon name="grid"></neo-icon></neo-toggle-button>
+          <neo-toggle-button icon-only aria-label="Place a device"><neo-icon name="locate"></neo-icon></neo-toggle-button>
+          <neo-divider vertical></neo-divider>
+          <neo-button icon-only aria-label="Undo"><neo-icon name="back"></neo-icon></neo-button>
+          <neo-button icon-only aria-label="Redo" disabled><neo-icon name="next"></neo-icon></neo-button>
+        </neo-toolbar>
+        <h2>Divider</h2>
+        <neo-divider></neo-divider>
+        <neo-divider>or</neo-divider>
+        <p style="display: flex; align-items: center; margin: 0">Hall<neo-divider vertical></neo-divider>Kitchen<neo-divider vertical></neo-divider>Study</p>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div>
+        <h2>Splitter</h2>
+        <neo-splitter id="splitter" label="Rooms and details" value="45">
+          <div slot="start"><b>Rooms</b><p id="left-share" style="margin: 0">45%</p></div>
+          <div slot="end"><b>Details</b><p id="right-share" style="margin: 0">55%</p></div>
+        </neo-splitter>
+      </div>
+      <div>
+        <h2>Scroll area</h2>
+        <neo-scroll-area label="Events" back-to-top style="height: 260px">
+          <ul id="events" style="margin: 0; padding: 0; list-style: none"></ul>
+        </neo-scroll-area>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="./layout.ts"></script>
+</body>
+</html>

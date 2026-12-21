@@ -39,6 +39,8 @@ export const buttonStyles = css`
   .icon { width: 48px; padding: 0; }
   .quiet { box-shadow: none; }
   .primary { background: var(--neo-accent); color: var(--neo-on-accent); }
+  /* The main button of something that cannot be taken back, such as deleting. */
+  .danger { background: var(--neo-danger); color: var(--neo-on-accent); }
   @media (hover: hover) {
     :host(:hover) .button { box-shadow: var(--neo-raised-2); }
     :host(:hover) .quiet { box-shadow: var(--neo-raised-1); }
@@ -49,7 +51,7 @@ export const buttonStyles = css`
     box-shadow: var(--neo-sunk-1);
     color: var(--neo-accent);
   }
-  :host(:active) .primary {
+  :host(:active) .primary, :host(:active) .danger {
     color: var(--neo-on-accent);
     box-shadow: var(--neo-none), var(--neo-none), inset 3px 3px 7px rgba(0, 0, 0, .4), var(--neo-none-in);
   }
@@ -75,8 +77,8 @@ export const buttonStyles = css`
 export class NeoButton extends NeoControl {
   static override styles = [base, focusRing, buttonStyles];
 
-  /** How much the button stands out. */
-  @property() variant: 'default' | 'primary' | 'quiet' = 'default';
+  /** How much the button stands out. Danger is the main button for something that cannot be taken back. */
+  @property() variant: 'default' | 'primary' | 'quiet' | 'danger' = 'default';
 
   /** What it does in a form. Unlike a native button it does nothing by default. */
   @property() type: 'button' | 'submit' | 'reset' = 'button';
@@ -108,6 +110,7 @@ export class NeoButton extends NeoControl {
       button: true,
       primary: this.variant === 'primary',
       quiet: this.variant === 'quiet',
+      danger: this.variant === 'danger',
       icon: this.iconOnly,
       inactive: this.inactive,
     };

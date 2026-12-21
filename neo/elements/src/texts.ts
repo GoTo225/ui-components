@@ -244,6 +244,20 @@ export const texts = {
   stopsWhenLetGo: 'Closing stops when you let go.',
   sound: 'Sound',
   louderVoices: 'Louder voices',
+  expand: 'Show {name}',
+  collapse: 'Hide {name}',
+  slideOf: 'Slide {value} of {max}',
+  slides: 'Slides',
+  slide: 'Slide',
+  previousSlide: 'Previous slide',
+  nextSlide: 'Next slide',
+  backToTop: 'Back to top',
+  resize: 'Resize',
+  close: 'Close',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
 };
 
 export type NeoTexts = typeof texts;

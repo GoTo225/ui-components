@@ -1,4 +1,4 @@
-import type { NeoBedPosition, NeoBedSide, NeoCookZone, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
+import type { NeoBedPosition, NeoBedSide, NeoCookZone, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoToastOptions, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
 
 export const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -123,3 +123,18 @@ export const pressures: NeoOption[] = [{ value: 'low', label: 'Low' }, { value: 
 export const mediaSources: NeoOption[] = [{ value: 'tv', label: 'TV' }, { value: 'hdmi1', label: 'Game console' }, { value: 'hdmi2', label: 'Streaming box' }, { value: 'bt', label: 'Bluetooth' }];
 export const soundModes: NeoOption[] = [{ value: 'film', label: 'Film' }, { value: 'music', label: 'Music' }, { value: 'night', label: 'Night' }, { value: 'voice', label: 'Voice' }];
 export const freshener: NeoOption[] = [{ value: 'off', label: 'Off' }, { value: 'light', label: 'Light' }, { value: 'medium', label: 'Medium' }, { value: 'strong', label: 'Strong' }];
+
+export const scheduleTabs: NeoOption[] = [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }];
+export const events = ['Study reached 21°', 'Heating on', 'Window closed', 'Window opened', 'Front door locked', 'Motion in the hall', 'Washing machine done', 'Lights off', 'Garage closed', 'Robot vacuum docked', 'Hall lights on', 'Alarm set to Away'];
+
+export const sheetActions = [{ icon: 'bolt', label: 'Boost for 30 minutes' }, { icon: 'calendar', label: 'Edit schedule' }, { icon: 'user', label: 'Share with a guest' }];
+export const toasts: (NeoToastOptions & { text: string; button: string })[] = [
+  { button: 'Save room', text: 'Room saved', kind: 'done' },
+  { button: 'Turn all lights off', text: 'All lights are off', action: 'Undo' },
+  { button: 'Lose the hub', text: 'The hub is offline', kind: 'error' },
+];
+export const contextItems = [
+  { value: 'rename', icon: 'menu', label: 'Rename', danger: false },
+  { value: 'boost', icon: 'bolt', label: 'Boost', danger: false },
+  { value: 'remove', icon: 'close', label: 'Remove', danger: true },
+];

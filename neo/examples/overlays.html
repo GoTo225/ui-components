@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo overlays</title>
+</head>
+<body>
+  <main class="wide">
+    <header class="bar">
+      <h1>Overlays</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </header>
+    <p><output id="last">Nothing changed yet</output></p>
+
+    <div class="columns">
+      <div>
+        <h2>Dialog</h2>
+        <neo-card heading="Kitchen" note="Two lights, one radiator and a smoke alarm.">
+          <neo-button id="open-dialog" slot="actions">Delete room</neo-button>
+        </neo-card>
+        <neo-dialog id="dialog" heading="Delete this room?" alert>
+          Its schedule and history are removed. Devices stay paired.
+          <neo-button slot="actions" variant="danger" id="delete">Delete room</neo-button>
+          <neo-button slot="actions" id="keep" autofocus>Keep it</neo-button>
+        </neo-dialog>
+
+        <h2>Confirm popup</h2>
+        <neo-confirm-popup id="confirm" question="Remove the kitchen sensor?" confirm="Remove" cancel="Keep it" danger>
+          <neo-button slot="trigger">Remove sensor</neo-button>
+        </neo-confirm-popup>
+
+        <h2>Toast</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <neo-button id="saved">Save room</neo-button>
+          <neo-button id="undo">Turn all lights off</neo-button>
+          <neo-button id="failed">Lose the hub</neo-button>
+        </div>
+        <neo-toast id="toast"></neo-toast>
+      </div>
+
+      <div>
+        <h2>Drawer</h2>
+        <neo-card heading="Study" note="One radiator, last seen this morning.">
+          <neo-button id="open-drawer" slot="actions">Radiator settings</neo-button>
+        </neo-card>
+        <neo-drawer id="drawer" heading="Study radiator">
+          <div style="display: grid; gap: 18px">
+            <neo-field label="Name" value="Study radiator"></neo-field>
+            <neo-switch checked>Child lock</neo-switch>
+            <neo-switch>Open window detection</neo-switch>
+          </div>
+          <neo-button slot="footer" variant="primary" id="save-drawer">Save settings</neo-button>
+        </neo-drawer>
+
+        <h2>Bottom sheet</h2>
+        <neo-card heading="Kitchen" note="Comfort until 22:00.">
+          <neo-button id="open-sheet" slot="actions">Room actions</neo-button>
+        </neo-card>
+        <neo-sheet id="sheet" heading="Kitchen">
+          <div class="sheet-actions">
+            <button type="button"><neo-icon name="bolt"></neo-icon>Boost for 30 minutes</button>
+            <button type="button"><neo-icon name="calendar"></neo-icon>Edit schedule</button>
+            <button type="button"><neo-icon name="user"></neo-icon>Share with a guest</button>
+          </div>
+          <neo-button slot="footer" id="done-sheet">Done</neo-button>
+        </neo-sheet>
+      </div>
+
+      <div>
+        <h2>Popover</h2>
+        <neo-popover id="popover" heading="Eco mode">
+          <neo-button slot="trigger">What is Eco?</neo-button>
+          <p style="margin: 0; color: var(--neo-muted)">The heating drops to 17° thirty minutes after the last person leaves, and warms up again before anyone is due home.</p>
+          <neo-switch checked>Use Eco on weekdays</neo-switch>
+        </neo-popover>
+
+        <h2>Tooltip</h2>
+        <neo-toolbar label="Room tools">
+          <neo-tooltip text="Lights off in this room"><neo-button icon-only aria-label="Lights off"><neo-icon name="bulb"></neo-icon></neo-button></neo-tooltip>
+          <neo-tooltip text="Lock the doors"><neo-button icon-only aria-label="Lock"><neo-icon name="lock"></neo-icon></neo-button></neo-tooltip>
+          <neo-tooltip text="Turn the heating down by one degree"><neo-button icon-only aria-label="Cooler"><neo-icon name="snow"></neo-icon></neo-button></neo-tooltip>
+        </neo-toolbar>
+
+        <h2>Context menu</h2>
+        <neo-context-menu id="context" label="Living room">
+          <neo-card depth="sunk" heading="Living room" note="Right-click, or press and hold"></neo-card>
+          <neo-menu-item slot="items" value="rename"><neo-icon slot="icon" name="menu"></neo-icon>Rename</neo-menu-item>
+          <neo-menu-item slot="items" value="boost"><neo-icon slot="icon" name="bolt"></neo-icon>Boost</neo-menu-item>
+          <hr slot="items">
+          <neo-menu-item slot="items" value="remove" danger><neo-icon slot="icon" name="close"></neo-icon>Remove</neo-menu-item>
+        </neo-context-menu>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="./overlays.ts"></script>
+</body>
+</html>

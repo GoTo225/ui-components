@@ -1,4 +1,4 @@
-import { LitElement, css, html, type PropertyValues } from 'lit';
+import { LitElement, css, html, type CSSResultGroup, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { define } from './define.js';
 import { floating, place } from './float.js';
@@ -21,7 +21,7 @@ export interface NeoSelectDetail {
  * @fires {CustomEvent<void>} neo-close - The menu closed
  */
 export class NeoMenu extends LitElement {
-  static override styles = [base, glass, floating, css`
+  static override styles: CSSResultGroup = [base, glass, floating, css`
     :host { display: inline-flex; }
     .panel { gap: 4px; min-width: 190px; max-width: min(320px, calc(100vw - 16px)); padding: 10px; }
     ::slotted(hr) {
@@ -79,7 +79,7 @@ export class NeoMenu extends LitElement {
   }
 
   // Also runs when the browser closes it: Escape, or a press outside.
-  #onToggle(event: ToggleEvent): void {
+  protected onToggle(event: ToggleEvent): void {
     if (event.newState !== 'closed') return;
     this.#watch(false);
     this.open = false;
@@ -88,11 +88,21 @@ export class NeoMenu extends LitElement {
 
   #close(): void {
     if (this.panel.matches(':popover-open')) this.panel.hidePopover();
+    this.giveFocusBack();
+  }
+
+  /** Where the focus goes when the menu closes. */
+  protected giveFocusBack(): void {
     this.#trigger?.focus({ preventScroll: true });
   }
 
+  /** What the menu opens from. */
+  protected anchor(): Element {
+    return this.#trigger ?? this;
+  }
+
   #place = (): void => {
-    if (!place(this.panel, this.#trigger ?? this, this.align)) this.open = false;
+    if (!place(this.panel, this.anchor(), this.align)) this.open = false;
   };
 
   #onScroll = (event: Event): void => {
@@ -133,7 +143,7 @@ export class NeoMenu extends LitElement {
     return event.composedPath().find((node): node is NeoMenuItem => node instanceof NeoMenuItem);
   }
 
-  #onClick(event: Event): void {
+  protected onClick(event: Event): void {
     const item = this.#itemOf(event);
     if (!item || item.disabled) return;
     const select = new CustomEvent<NeoSelectDetail>('neo-select', {
@@ -145,7 +155,7 @@ export class NeoMenu extends LitElement {
     if (this.dispatchEvent(select)) this.#close();
   }
 
-  #onKey(event: KeyboardEvent): void {
+  protected onKey(event: KeyboardEvent): void {
     const items = this.#items;
     const current = this.#itemOf(event);
     const at = current ? items.indexOf(current) : -1;
@@ -205,9 +215,9 @@ export class NeoMenu extends LitElement {
         role="menu"
         tabindex="-1"
         aria-label=${name}
-        @beforetoggle=${this.#onToggle}
-        @click=${this.#onClick}
-        @keydown=${this.#onKey}
+        @beforetoggle=${this.onToggle}
+        @click=${this.onClick}
+        @keydown=${this.onKey}
       ><slot></slot></div>`;
   }
 }
