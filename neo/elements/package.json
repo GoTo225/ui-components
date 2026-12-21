@@ -44,6 +44,7 @@
     "./dist/filter-bar.js",
     "./dist/floor-plan.js",
     "./dist/heatmap.js",
+    "./dist/calendar-heat.js",
     "./dist/icon.js",
     "./dist/level.js",
     "./dist/light.js",

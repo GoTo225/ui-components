@@ -61,6 +61,15 @@ heat.rows = days;
 heat.columns = weekday.map((_, i) => `${i * 2}:00`);
 heat.values = days.map((_, i) => (i > 4 ? weekend : weekday).map((value, k) => round(value * (.8 + .2 * noise(i, k)))));
 
+// One value a day for the last 16 weeks; two days have no reading.
+const daily = get<HTMLElementTagNameMap['neo-calendar-heat']>('daily');
+const today = new Date();
+const first = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - 111));
+daily.start = first.toISOString().slice(0, 10);
+daily.values = Array.from({ length: 112 }, (_, i) => (i === 40 || i === 41 ? null : round(3.6 + 3.2 * i / 112 + 1.5 * noise(i, 41))));
+const week = daily.values.slice(-7).filter((value): value is number => value !== null);
+daily.note = `This week: ${round(week.reduce((a, b) => a + b, 0) / week.length).toFixed(1)} kWh a day`;
+
 const humidity = get<HTMLElementTagNameMap['neo-line-chart']>('humidity');
 humidity.labels = Array.from({ length: 25 }, (_, i) => `${i}:00`);
 humidity.series = [{ name: 'Humidity', values: [52, 51, 51, 51, 50, 51, 53, 66, 77, 65, 54, 51, 52, 52, 52, 51, 51, 50, 51, 53, 55, 57, 56, 53, 51] }];

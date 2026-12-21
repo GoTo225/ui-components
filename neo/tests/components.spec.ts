@@ -352,6 +352,74 @@ test.describe('dashboard', () => {
   });
 });
 
+test.describe('calendar heatmap', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 18, 9, 41));
+    await page.goto('/dashboard.html');
+  });
+  const read = (page: Page) => page.locator('#daily').getByRole('status');
+
+  test('a day is read by keys, months and weekdays are named, today is ringed', async ({ page }) => {
+    const daily = page.locator('#daily');
+    await expect(read(page)).toHaveText(/^This week: \d\.\d kWh a day$/);
+    // English weeks start on Sunday: 16 of them, up to Saturday 19 December, which is still to come.
+    await expect(daily.locator('.month')).toHaveText(['Sep', 'Oct', 'Nov', 'Dec']);
+    await expect(daily.locator('.weekday')).toHaveText(['Sun', 'Tue', 'Thu']);
+    await expect(daily.locator('i[data-i]')).toHaveCount(112);
+    await expect(daily.locator('i.future')).toHaveCount(1);
+    await expect(daily.locator('i.today')).toHaveCount(1);
+    await expect(daily.locator('.grid i.none')).toHaveCount(2);
+    await expect(daily).toContainText('No reading');
+    await daily.locator('.grid').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(read(page)).toHaveText(/^Fri, December 18: \d\.\d\skWh$/);
+    await expect(daily.locator('.tip')).toHaveClass(/show/);
+    await expect(daily.locator('.tip')).toContainText('Fri, December 18');
+    await page.keyboard.press('ArrowLeft');
+    await expect(read(page)).toHaveText(/^Fri, December 11: /);
+    await page.keyboard.press('Home');
+    await expect(read(page)).toHaveText(/^Sun, August 30: /);
+    await daily.evaluate((element) => {
+      const chosen: unknown[] = [];
+      Object.assign(window, { chosen });
+      element.addEventListener('change', (event) => chosen.push((event as CustomEvent).detail));
+    });
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => (window as unknown as { chosen: unknown[] }).chosen)).toEqual([{ date: '2026-08-30', value: expect.any(Number) }]);
+    await page.keyboard.press('Escape');
+    await expect(read(page)).toHaveText(/^This week/);
+    await expect(daily.locator('.tip')).not.toHaveClass(/show/);
+  });
+
+  test('pointing reads a day; scales, the table and small screens', async ({ page }) => {
+    const daily = page.locator('#daily');
+    await daily.locator('i[data-i="40"]').hover();
+    await expect(read(page)).toHaveText('Fri, October 9: No reading');
+    // Days still to come cannot be read.
+    await daily.locator('i.future').hover();
+    await expect(read(page)).toHaveText('Fri, October 9: No reading');
+    await daily.evaluate((element) => { (element as HTMLElement & { scale: string }).scale = 'diverging'; });
+    await expect(daily.locator('.scale')).toContainText('Below');
+    await expect(daily.locator('.scale')).toContainText('Above');
+    await daily.evaluate((element) => { (element as HTMLElement & { table: boolean }).table = true; });
+    await expect(daily.getByRole('table')).toBeVisible();
+    await expect(daily.getByRole('row')).toHaveCount(17);
+    await expect(daily.getByRole('row').nth(1)).toContainText('Dec 13');
+    // Narrower than its weeks, it scrolls and opens on the newest ones.
+    const end = await page.evaluate(async () => {
+      const small = document.createElement('neo-calendar-heat') as HTMLElement & { values: number[]; weeks: number };
+      small.style.width = '150px';
+      small.weeks = 16;
+      small.values = Array.from({ length: 112 }, (_, i) => i % 9);
+      document.body.append(small);
+      await new Promise((done) => setTimeout(done, 200));
+      const scroll = small.shadowRoot!.querySelector<HTMLElement>('.scroll')!;
+      return [scroll.scrollWidth > scroll.clientWidth, Math.abs(scroll.scrollLeft + scroll.clientWidth - scroll.scrollWidth) < 2];
+    });
+    expect(end).toEqual([true, true]);
+  });
+});
+
 test.describe('more of the home', () => {
   test.beforeEach(({ page }) => page.goto('/home.html'));
   const cover = (page: Page, kind: string) => page.locator(`neo-cover[kind=${kind}]`);
@@ -586,7 +654,7 @@ test.describe('dashboard tools', () => {
   test('widgets are moved by dragging', async ({ page }) => {
     await page.getByRole('button', { name: 'Edit layout' }).click();
     await watch(page, 'board');
-    const handle = async (name: string) => (await page.getByRole('button', { name: `Move ${name}` }).boundingBox())!;
+    const handle = async (name: string) => (await page.getByRole('button', { name: `Move ${name}`, exact: true }).boundingBox())!;
     /** Waits for the tools to slide in, and for widgets to glide home. Two equal positions would not prove it: Firefox may skip frames. */
     const still = () => page.locator('#board').evaluate(async (board) => {
       const moving = () => [...board.shadowRoot!.querySelectorAll('.cell')].flatMap((cell) => cell.getAnimations({ subtree: true }));
@@ -622,11 +690,11 @@ test.describe('dashboard tools', () => {
   test('widgets are moved and resized with keys, and do nothing else meanwhile', async ({ page }) => {
     const board = page.locator('#board');
     await page.getByRole('button', { name: 'Edit layout' }).click();
-    const move = board.getByRole('button', { name: 'Move Energy' });
+    const move = board.getByRole('button', { name: 'Move Energy', exact: true });
     await move.focus();
     await page.keyboard.press('ArrowRight');
     await expect(move).toBeFocused();
-    await expect(board.getByText('Energy, place 2 of 18')).toBeAttached();
+    await expect(board.getByText('Energy, place 2 of 19')).toBeAttached();
     await page.keyboard.press('ArrowRight');
     expect((await order(page)).slice(0, 3)).toEqual(['cost', 'indoor', 'energy']);
     const width = () => board.locator('[data-key=energy].cell').evaluate((cell) => (cell as HTMLElement).offsetWidth);
@@ -647,7 +715,7 @@ test.describe('dashboard tools', () => {
       element.insertAdjacentHTML('afterbegin', '<neo-widget data-key="new" heading="New one"></neo-widget>');
     });
     await expect(page.getByText('New one')).toBeVisible();
-    expect(await order(page)).toHaveLength(18);
+    expect(await order(page)).toHaveLength(19);
     expect((await order(page)).slice(0, 2)).toEqual(['new', 'energy']);
     await board.evaluate((element) => { (element as HTMLElement & { layout: object[] }).layout = [{ key: 'gone', span: 4 }, { key: 'goal', span: 6 }]; });
     await expect.poll(async () => (await order(page)).slice(0, 2)).toEqual(['goal', 'new']);

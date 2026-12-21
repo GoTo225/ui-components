@@ -24,10 +24,13 @@ const start = { device: 'Kitchen sensor', place: 'On the shelf', rooms: 'Kitchen
 async function complete(page: Page) {
   await device(page).fill('kitchen');
   await device(page).press('Enter');
+  await expect.poll(() => value(page, 'neo-combobox[name=device]'), { message: 'the device was chosen' }).toBe('Kitchen sensor');
   await page.getByRole('textbox', { name: 'Serial number' }).press('End');
   await page.getByRole('textbox', { name: 'Serial number' }).pressSequentially('2');
+  await expect.poll(() => value(page, 'neo-mask[name=serial]'), { message: 'the serial number was completed' }).toBe('NK-40-72');
   await page.getByRole('textbox', { name: 'Pairing code' }).focus();
   await page.keyboard.type('182');
+  await expect.poll(() => value(page, 'neo-code-input[name=code]'), { message: 'the pairing code was completed' }).toBe('407182');
 }
 
 test('the form waits for what is missing, sends lists under one name, and resets', async ({ page }) => {

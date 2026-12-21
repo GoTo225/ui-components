@@ -17,7 +17,7 @@ export const monthOf = (day: number, by = 0): number => {
 };
 
 /** The first day of the week where this language is spoken: 1 is Monday, 7 is Sunday. */
-function firstDayOf(locale: string | undefined): number {
+export function firstDayOf(locale: string | undefined): number {
   try {
     const info = new Intl.Locale(locale ?? navigator.language) as Intl.Locale & { getWeekInfo?(): { firstDay: number }; weekInfo?: { firstDay: number } };
     const known = info.getWeekInfo?.() ?? info.weekInfo;

@@ -43,6 +43,7 @@ export { NeoBarChart } from './bar-chart.js';
 export { NeoLineChart } from './line-chart.js';
 export { NeoDonut, type NeoShare } from './donut.js';
 export { NeoHeatmap } from './heatmap.js';
+export { NeoCalendarHeat, type NeoCalendarDay } from './calendar-heat.js';
 export { NeoUptime, type NeoUptimeState } from './uptime.js';
 export { NeoScatter, type NeoPoint } from './scatter.js';
 export { NeoTreemap } from './treemap.js';

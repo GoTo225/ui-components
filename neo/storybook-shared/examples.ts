@@ -87,3 +87,8 @@ export const house: NeoTreeNode[] = [
 export const plans: NeoOption[] = [{ value: 'scheduled', label: 'Scheduled', note: 'Warm when you get up and come home' }, { value: 'steady', label: 'Steady', note: 'The same all day' }, { value: 'away', label: 'Away', note: 'Just enough against frost' }, { value: 'solar', label: 'Solar', note: 'Needs panels on the roof', disabled: true }];
 
 export const saves: NeoOption[] = [{ value: 'copy', label: 'Save as a copy' }, { value: 'close', label: 'Save and close' }, { value: 'cloud', label: 'Save online', disabled: true }];
+
+/** One value a day for the last 16 weeks, up to today; two days have no reading. */
+const daysAgo = (n: number) => { const now = new Date(); return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - n)).toISOString().slice(0, 10); };
+export const dailyStart = daysAgo(111);
+export const daily = Array.from({ length: 112 }, (_, i) => (i === 40 || i === 41 ? null : Math.round((3.6 + 3.2 * i / 112 + 1.5 * (((i * 7) % 11) / 10)) * 10) / 10));
