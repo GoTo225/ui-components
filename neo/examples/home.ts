@@ -1,7 +1,7 @@
 import '@stuff-by-toby/neo-tokens/tokens.css';
 import '../storybook-shared/page.css';
 import '@stuff-by-toby/neo-elements';
-import type { NeoDispenser, NeoLock, NeoNetwork, NeoOption, NeoRemoteDetail, NeoRule, NeoScene, NeoSwitch } from '@stuff-by-toby/neo-elements';
+import type { NeoCover, NeoDispenser, NeoLock, NeoNetwork, NeoOption, NeoRemoteDetail, NeoRule, NeoScene, NeoSwitch } from '@stuff-by-toby/neo-elements';
 
 document.getElementById('dark')!.addEventListener('change', (event) => {
   document.documentElement.dataset['theme'] = (event.target as NeoSwitch).checked ? 'dark' : 'light';
@@ -63,3 +63,16 @@ document.addEventListener('neo-test', () => { last.textContent = 'Smoke alarms: 
 document.addEventListener('neo-hush', () => { last.textContent = 'Smoke alarms: hushed'; });
 document.addEventListener('neo-release', () => { last.textContent = 'Multicooker: letting the steam out'; });
 document.addEventListener('neo-action', () => { last.textContent = 'Water filter: ordered'; });
+
+// A closet or drawer reports how far it has closed while the button is held. Here the page plays the device.
+for (const cover of document.querySelectorAll<NeoCover>('neo-cover[kind=closet], neo-cover[kind=drawer]')) {
+  let timer = 0;
+  cover.addEventListener('change', () => {
+    clearInterval(timer);
+    if (!cover.closing) return;
+    timer = window.setInterval(() => {
+      cover.closed = Math.min(100, cover.closed + 4);
+      if (cover.closed >= 100) { cover.closing = false; clearInterval(timer); }
+    }, 80);
+  });
+}

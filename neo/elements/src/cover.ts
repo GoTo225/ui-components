@@ -74,15 +74,38 @@ export class NeoCover extends NeoDevice {
     .louvres { inset: 0; display: flex; justify-content: space-around; padding: 0 4%; }
     .louvres i { width: calc(100% / 8 * (.14 + .86 * var(--at))); background: linear-gradient(90deg, #AEBAB5, #E6ECEA 45%, #C3CDC9); box-shadow: 0 0 6px rgba(0, 0, 0, .3); transition: width var(--neo-open) var(--neo-ease); }
     .held .louvres i { transition: none; }
-    .small { display: flex; align-items: center; gap: 18px; }
-    .small .pic { position: relative; flex: none; width: 88px; height: 72px; overflow: hidden; border: 1px solid var(--neo-edge); border-radius: 18px; box-shadow: var(--neo-sunk-1); }
-    .small .pic i { position: absolute; border-radius: 10px; background: var(--neo-ground); box-shadow: var(--neo-raised-1); transition: transform var(--neo-open) var(--neo-ease), width var(--neo-open) var(--neo-ease); }
-    .closet i { inset: 8px 8px 8px auto; width: calc(18px + 54px * var(--at)); }
-    .drawer i { inset: 14px 10px; transform: translateX(calc(-38px * (1 - var(--at)))); }
-    .small .say { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    /* A closet or a drawer: a small picture, its name and one button. Where it is narrow, the button goes below. */
+    .wrap { container-type: inline-size; }
+    .small { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic say go" "how how how"; align-items: center; gap: 14px 18px; }
+    @container (max-width: 420px) {
+      .small { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pic say" "go go" "how how"; }
+      .small .go { width: 100%; }
+    }
+    .small .pic { grid-area: pic; position: relative; width: 96px; height: 76px; overflow: hidden; border-radius: 18px; background: color-mix(in srgb, var(--neo-shade) 45%, var(--neo-ground)); box-shadow: var(--neo-sunk-1); perspective: 240px; }
+    .small .pic span, .small .pic i, .small .pic b { position: absolute; display: block; }
+    .small .pic .move { transition: transform var(--neo-open) var(--neo-ease), height var(--neo-open) var(--neo-ease), box-shadow var(--neo-open) var(--neo-ease); }
+    /* Closet: a rail with clothes behind two doors that swing open on their hinges. */
+    .closet .rail { top: 14px; left: 12px; right: 12px; height: 3px; border-radius: 2px; background: var(--neo-edge); }
+    .closet .cloth { top: 15px; width: 12px; border-radius: 5px 5px 3px 3px; opacity: .85; }
+    .closet .leaf { top: 6px; bottom: 6px; width: calc(50% - 7px); border-radius: 7px; background: var(--neo-ground); box-shadow: var(--neo-raised-1), inset 0 0 0 1px color-mix(in srgb, var(--neo-edge) 45%, transparent); backface-visibility: hidden; }
+    .closet .leaf.l { left: 6px; transform-origin: left center; transform: rotateY(calc(-72deg * (1 - var(--at)))); }
+    .closet .leaf.r { right: 6px; transform-origin: right center; transform: rotateY(calc(72deg * (1 - var(--at)))); }
+    .closet .leaf b { top: 38%; width: 3px; height: 24%; border-radius: 2px; background: var(--neo-edge); }
+    .closet .leaf.l b { right: 5px; }
+    .closet .leaf.r b { left: 5px; }
+    /* Drawer: a chest of three; the middle one comes out towards you and shows what is in it. */
+    .drawer .front { left: 8px; right: 8px; height: 18px; border-radius: 6px; background: var(--neo-ground); box-shadow: var(--neo-raised-1), inset 0 0 0 1px color-mix(in srgb, var(--neo-edge) 45%, transparent); }
+    .drawer .front b { top: 7px; left: calc(50% - 9px); width: 18px; height: 3px; border-radius: 2px; background: var(--neo-edge); }
+    .drawer .one { top: 7px; }
+    .drawer .two { top: 29px; z-index: 1; transform: translateY(calc(5px * (1 - var(--at)))) scale(calc(1 + .1 * (1 - var(--at)))); }
+    .drawer .three { top: 51px; }
+    .drawer .box { left: 11px; right: 11px; bottom: 100%; height: calc(14px * (1 - var(--at))); overflow: hidden; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--neo-shade) 75%, var(--neo-ground)); box-shadow: inset 2px 0 0 var(--neo-ground), inset -2px 0 0 var(--neo-ground), inset 0 2px 3px rgba(0, 0, 0, .25); }
+    .drawer .box i { bottom: 2px; width: 10px; height: 6px; border-radius: 2px; opacity: .85; }
+    .small .say { grid-area: say; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
     .small .say b { display: block; font-weight: 700; }
     .small .say span { color: var(--neo-muted); }
-    .small .go { flex: none; }
+    .small .go { grid-area: go; }
+    .small .how { grid-area: how; margin: 0; color: var(--neo-muted); font-size: 15px; }
     .shut {
       position: relative;
       min-height: 48px;
@@ -98,9 +121,13 @@ export class NeoCover extends NeoDevice {
       -webkit-touch-callout: none;
       transition: box-shadow var(--neo-press) var(--neo-ease), transform var(--neo-press) var(--neo-ease);
     }
+    .shut { overflow: hidden; isolation: isolate; }
+    /* While held, it fills up as far as the closet or drawer has closed. */
+    .shut::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--neo-accent) 20%, transparent); transform-origin: left; transform: scaleX(var(--at)); opacity: 0; transition: opacity var(--neo-press), transform 120ms linear; }
+    .shut:dir(rtl)::before { transform-origin: right; }
+    .shut[aria-pressed=true]::before { opacity: 1; }
     .shut[aria-pressed=true] { transform: scale(.97); box-shadow: var(--neo-sunk-1); color: var(--neo-accent); }
     .shut:disabled { transform: none; border: 1px dashed var(--neo-edge); box-shadow: none; color: var(--neo-muted); cursor: not-allowed; }
-    .small + p { margin: 14px 0 0; color: var(--neo-muted); font-size: 15px; }
     .row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
     .row b { margin-inline-start: auto; font-weight: 700; text-align: end; }
     neo-slider { margin-top: 14px; }
@@ -227,8 +254,16 @@ export class NeoCover extends NeoDevice {
   /** A closet or a drawer: small, with a button. */
   #small() {
     const open = this.closed < 100;
-    return html`<div class="small">
-      <div class="pic ${this.kind}" aria-hidden="true" style=${styleMap({ '--at': String(clamp(this.closed, 0, 100) / 100) })}><i></i></div>
+    const at = String(clamp(this.closed, 0, 100) / 100);
+    const tint = (n: number) => `background: var(--neo-series-${n})`;
+    const picture = this.kind === 'closet'
+      ? html`<i class="rail"></i>${[[16, 1, 34], [30, 2, 40], [44, 3, 30], [58, 4, 38]].map(([left, n, height]) => html`<i class="cloth" style="left: ${left}px; height: ${height}px; ${tint(n!)}"></i>`)}
+        <span class="leaf l move"><b></b></span><span class="leaf r move"><b></b></span>`
+      : html`<span class="front one"><b></b></span>
+        <span class="front two move"><span class="box move">${[[6, 2], [22, 4], [38, 1]].map(([left, n]) => html`<i style="left: ${left}px; ${tint(n!)}"></i>`)}</span><b></b></span>
+        <span class="front three"><b></b></span>`;
+    return html`<div class="wrap" style=${styleMap({ '--at': at })}><div class="small">
+      <div class="pic ${this.kind}" aria-hidden="true">${picture}</div>
       <div class="say" aria-live="polite"><b>${this.label}</b><span>${this.closing ? texts.closing : this.#text}</span></div>
       ${open
         ? html`<button type="button" class="shut go" aria-pressed=${String(this.closing)} aria-describedby="how" ?disabled=${this.disabled}
@@ -237,8 +272,8 @@ export class NeoCover extends NeoDevice {
             @keydown=${(event: KeyboardEvent) => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); if (!event.repeat) this.#close(true); } }}
             @keyup=${() => this.#close(false)} @blur=${() => this.#close(false)} @contextmenu=${(event: Event) => event.preventDefault()}>${texts.holdToClose}</button>`
         : html`<neo-button class="go" ?disabled=${this.disabled} @click=${() => this.#go(0)}>${texts.open}</neo-button>`}
-    </div>
-    ${open ? html`<p id="how">${texts.stopsWhenLetGo}</p>` : nothing}`;
+      ${open ? html`<p class="how" id="how">${texts.stopsWhenLetGo}</p>` : nothing}
+    </div></div>`;
   }
 
   protected override render() {
