@@ -21,6 +21,8 @@ export interface NeoTreeNode {
   value: string;
   label: string;
   note?: string;
+  /** An icon name, for trees that show one, such as neo-tree. */
+  icon?: string;
   disabled?: boolean;
   children?: NeoTreeNode[];
 }

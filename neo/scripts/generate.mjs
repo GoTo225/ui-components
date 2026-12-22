@@ -42,6 +42,10 @@ const MODELS = {
   'neo-bottom-bar': { properties: ['value'], events: ['change'] },
   'neo-steps': { properties: ['value'], events: ['change'] },
   'neo-pagination': { properties: ['page'], events: ['change'] },
+  'neo-table': { properties: ['selected'], events: ['change'] },
+  'neo-tree': { properties: ['value'], events: ['change'] },
+  'neo-order-list': { properties: ['items'], events: ['change'] },
+  'neo-pick-list': { properties: ['value'], events: ['change'] },
   'neo-date-range': { properties: ['start', 'end'], events: ['change'] },
   'neo-filter-bar': { properties: ['active'], events: ['change'] },
   'neo-log': { properties: ['following'], events: ['change'] },
@@ -95,7 +99,7 @@ const details = [...new Set(elements.flatMap((e) => e.events.map(detail)).filter
 
 // What an app needs besides the components, so that it can stay with one import.
 const SHARED = `export { addIcons, iconNames, setTexts } from '@stuff-by-toby/neo-elements';
-export type { NeoAlert, NeoCommand, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoMenuEntry, NeoNavItem, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';`;
+export type { NeoAlert, NeoColumn, NeoCommand, NeoDatePreset, NeoFilter, NeoLightColor, NeoListItem, NeoLogEntry, NeoMenuEntry, NeoNavItem, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoRow, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoTimelineItem, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';`;
 
 function write(target, files) {
   const dir = new URL(`${target}/src/`, root);

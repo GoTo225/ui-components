@@ -77,6 +77,7 @@ const paths: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   rise: 'M12 19V5M6 11l6-6 6 6',
   fall: 'M12 5v14M6 13l6 6 6-6',
   play: 'M8 5l11 7-11 7z',

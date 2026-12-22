@@ -128,5 +128,13 @@ export { NeoScrollTop } from './scroll-top.js';
 export type { NeoNavItem, NeoNavigateDetail } from './nav.js';
 export type { NeoMenuEntry, NeoEntryDetail } from './tiers.js';
 
+// Data display
+export { NeoTable, type NeoColumn, type NeoRow, type NeoSortDetail, type NeoTone } from './table.js';
+export { NeoTree, type NeoExpandDetail } from './tree.js';
+export { NeoList, type NeoListDetail, type NeoListItem } from './item-list.js';
+export { NeoTimeline, type NeoTimelineItem } from './timeline.js';
+export { NeoOrderList } from './order-list.js';
+export { NeoPickList } from './pick-list.js';
+
 // Language
 export { setTexts, texts, type NeoTexts } from './texts.js';

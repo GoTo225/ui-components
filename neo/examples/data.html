@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo data display</title>
+</head>
+<body>
+  <main class="wide">
+    <header class="bar">
+      <h1>Data display</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </header>
+    <p><output id="last">Nothing changed yet</output></p>
+
+    <h2>Table</h2>
+    <neo-table id="table" label="Heating devices" selectable sort-key="device"></neo-table>
+
+    <div class="columns">
+      <div>
+        <h2>Tree</h2>
+        <neo-tree id="tree" label="House" value="kitchen-sensor"></neo-tree>
+      </div>
+      <div>
+        <h2>List</h2>
+        <neo-list id="list" label="Rooms" actionable></neo-list>
+
+        <h2>Order list</h2>
+        <neo-order-list id="order" label="Warm-up order"></neo-order-list>
+      </div>
+      <div>
+        <h2>Timeline</h2>
+        <neo-timeline id="timeline" label="Heating today"></neo-timeline>
+
+        <h2>With icons</h2>
+        <neo-timeline id="devices" label="Devices today"></neo-timeline>
+      </div>
+    </div>
+
+    <h2>Pick list</h2>
+    <neo-pick-list id="pick" label="Home screen" source-label="Available" target-label="Home screen"></neo-pick-list>
+  </main>
+  <script type="module" src="./data.ts"></script>
+</body>
+</html>

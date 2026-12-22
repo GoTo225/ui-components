@@ -271,6 +271,22 @@ export const texts = {
   commands: 'Commands',
   searchCommands: 'Search commands',
   nothingFound: 'Nothing found',
+  selectAll: 'Select all',
+  selectRow: 'Select {label}',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  movedTo: '{label}, position {value} of {max}',
+  available: 'Available',
+  picked: 'Chosen',
+  addTo: 'Add {label} to {list}',
+  removeFrom: 'Remove {label} from {list}',
+  addAll: 'Add all',
+  removeAll: 'Remove all',
+  addedTo: '{label} added to {list}',
+  removedFrom: '{label} removed from {list}',
+  happening: 'Now',
+  coming: 'Coming',
+  problem: 'Problem',
 };
 
 export type NeoTexts = typeof texts;

@@ -1,4 +1,4 @@
-import type { NeoBedPosition, NeoBedSide, NeoCommand, NeoCookZone, NeoMenuEntry, NeoNavItem, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoToastOptions, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
+import type { NeoBedPosition, NeoBedSide, NeoColumn, NeoCommand, NeoListItem, NeoRow, NeoTimelineItem, NeoCookZone, NeoMenuEntry, NeoNavItem, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoToastOptions, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
 
 export const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -233,4 +233,57 @@ export const commands: NeoCommand[] = [
   { value: 'living', label: 'Living room', group: 'Rooms', icon: 'grid' },
   { value: 'energy', label: 'Energy this week', group: 'Go to', icon: 'bolt' },
   { value: 'restart', label: 'Restart the hub', group: 'Actions', icon: 'power', disabled: true },
+];
+
+// Data display
+export const deviceColumns: NeoColumn[] = [
+  { key: 'device', label: 'Device', sortable: true, width: '34%' },
+  { key: 'room', label: 'Room', sortable: true, width: '22%' },
+  { key: 'battery', label: 'Battery', numeric: true, sortable: true, unit: ' %', width: '18%' },
+  { key: 'status', label: 'Status', tones: { Heating: 'accent', Idle: 'quiet', Offline: 'danger' } },
+];
+export const deviceRows: NeoRow[] = [
+  { id: 'hall', device: 'Hall thermostat', room: 'Hall', battery: 82, status: 'Heating' },
+  { id: 'kitchen', device: 'Kitchen sensor', room: 'Kitchen', battery: 64, status: 'Idle' },
+  { id: 'study', device: 'Study radiator', room: 'Study', battery: 9, status: 'Offline' },
+  { id: 'bath', device: 'Bathroom radiator', room: 'Bathroom', battery: 71, status: 'Heating' },
+  { id: 'bed', device: 'Bedroom radiator', room: 'Bedroom', battery: 47, status: 'Idle' },
+];
+export const houseDevices: NeoTreeNode[] = [
+  { value: 'ground', label: 'Ground floor', icon: 'home', children: [
+    { value: 'hall', label: 'Hall', children: [{ value: 'hall-thermostat', label: 'Thermostat', icon: 'thermometer' }, { value: 'hall-lights', label: 'Ceiling lights', icon: 'bulb' }] },
+    { value: 'kitchen', label: 'Kitchen', children: [{ value: 'kitchen-sensor', label: 'Sensor', icon: 'thermometer' }, { value: 'kettle', label: 'Kettle', icon: 'kettle' }] },
+    { value: 'living', label: 'Living room', children: [{ value: 'tv', label: 'TV', icon: 'tv' }, { value: 'speaker', label: 'Speaker', icon: 'speaker' }] },
+  ] },
+  { value: 'first', label: 'First floor', icon: 'home', children: [
+    { value: 'study', label: 'Study', children: [{ value: 'study-radiator', label: 'Radiator', note: 'Offline', icon: 'flame' }] },
+    { value: 'bath', label: 'Bathroom', children: [{ value: 'bath-radiator', label: 'Radiator', icon: 'flame' }] },
+  ] },
+  { value: 'garden', label: 'Garden', icon: 'leaf', disabled: true },
+];
+export const roomList: NeoListItem[] = [
+  { value: 'kitchen', label: 'Kitchen', note: 'Heating to 21°', mark: 'K', meta: '19.5°' },
+  { value: 'study', label: 'Study', note: 'Offline', mark: 'S', meta: '17.0°', danger: true },
+  { value: 'bath', label: 'Bathroom', note: 'Reached its target', mark: 'B', meta: '23.0°' },
+  { value: 'bed', label: 'Bedroom', note: 'Eco until 21:00', mark: 'B', meta: '18.0°' },
+];
+export const heatingDay: NeoTimelineItem[] = [
+  { label: 'Heating on', note: 'Study, to 21°', time: '06:30', datetime: '2026-12-22T06:30' },
+  { label: 'Everyone left', note: 'Eco started', time: '08:10', datetime: '2026-12-22T08:10' },
+  { label: 'Study radiator offline', note: 'Battery at 9 %', time: '11:52', datetime: '2026-12-22T11:52', state: 'danger' },
+  { label: 'Heating on', note: 'Kitchen, to 20°', time: '16:45', datetime: '2026-12-22T16:45', state: 'ahead' },
+  { label: 'Night', note: 'Everything to 17°', time: '22:30', datetime: '2026-12-22T22:30', state: 'ahead' },
+];
+export const deviceDay: NeoTimelineItem[] = [
+  { label: 'Front door unlocked', note: 'By Alex', time: '07:58', icon: 'unlock' },
+  { label: 'Alarm set to Away', time: '08:12', icon: 'shield' },
+  { label: 'Washing machine running', note: '40 minutes left', time: 'Now', icon: 'drop', state: 'now' },
+  { label: 'Robot vacuum', note: 'Living room and hall', time: '14:00', icon: 'robot', state: 'ahead' },
+];
+export const warmUp: NeoOption[] = [
+  { value: 'bath', label: 'Bathroom' }, { value: 'kitchen', label: 'Kitchen' }, { value: 'living', label: 'Living room' }, { value: 'study', label: 'Study' },
+];
+export const homeScreen: NeoOption[] = [
+  { value: 'lights', label: 'Lights' }, { value: 'heating', label: 'Heating' }, { value: 'cameras', label: 'Cameras' }, { value: 'locks', label: 'Locks' },
+  { value: 'energy', label: 'Energy' }, { value: 'garden', label: 'Garden' }, { value: 'media', label: 'Media' },
 ];
