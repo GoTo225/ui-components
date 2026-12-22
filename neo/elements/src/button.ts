@@ -17,6 +17,8 @@ export const buttonStyles = css`
   }
   .button {
     flex: 1;
+    /* Where the button is narrower than its words, as a chooser on a phone, the words give way. */
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;

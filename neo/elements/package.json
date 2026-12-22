@@ -1,6 +1,6 @@
 {
   "name": "@stuff-by-toby/neo-elements",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": true,
   "description": "The neo design system as framework-free web components: neomorphic controls, forms, dashboards and smart home devices, with liquid glass overlays",
   "type": "module",

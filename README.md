@@ -25,8 +25,8 @@ Showcase and Storybooks: https://goto225.github.io/ui-components/
 Push a version tag to release:
 
 ```sh
-git tag v0.1.0-alpha.2
-git push origin v0.1.0-alpha.2
+git tag v0.1.0-alpha.3
+git push origin v0.1.0-alpha.3
 ```
 
 The workflow in `.github/workflows/pages.yml` then:
@@ -36,7 +36,7 @@ The workflow in `.github/workflows/pages.yml` then:
 - puts the showcase and both Storybooks on GitHub Pages;
 - makes a GitHub release with the packages attached.
 
-A tag with a hyphen, such as `-alpha.2`, makes a prerelease. Running the workflow by hand updates the pages without making a release.
+A tag with a hyphen, such as `-alpha.3`, makes a prerelease. Running the workflow by hand updates the pages without making a release.
 
 ## Add a design system
 
