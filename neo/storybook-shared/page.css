@@ -64,3 +64,7 @@ form.plain > .row { margin-top: 40px; }
 .sheet-actions neo-icon { width: 20px; height: 20px; }
 .sheet-actions button:hover { background: var(--neo-glass-hover); }
 .sheet-actions button:focus-visible { outline: 2px solid var(--neo-accent); outline-offset: -2px; }
+
+/* Navigation: the sidebar keeps its own width beside the rest. */
+.nav-columns { grid-template-columns: auto minmax(0, 1fr); }
+@media (max-width: 720px) { .nav-columns { grid-template-columns: minmax(0, 1fr); } }

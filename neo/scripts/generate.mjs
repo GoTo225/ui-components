@@ -36,6 +36,12 @@ const MODELS = {
   'neo-segmented': { properties: ['value'], events: ['change'], form: true },
   'neo-dimmer': { properties: ['value'], events: ['input'], form: true },
   'neo-menu': { properties: ['open'], events: ['neo-open', 'neo-close'] },
+  'neo-tiered-menu': { properties: ['open'], events: ['neo-open', 'neo-close'] },
+  'neo-nav-bar': { properties: ['value'], events: ['change'] },
+  'neo-sidebar': { properties: ['value'], events: ['change'] },
+  'neo-bottom-bar': { properties: ['value'], events: ['change'] },
+  'neo-steps': { properties: ['value'], events: ['change'] },
+  'neo-pagination': { properties: ['page'], events: ['change'] },
   'neo-date-range': { properties: ['start', 'end'], events: ['change'] },
   'neo-filter-bar': { properties: ['active'], events: ['change'] },
   'neo-log': { properties: ['following'], events: ['change'] },
@@ -89,7 +95,7 @@ const details = [...new Set(elements.flatMap((e) => e.events.map(detail)).filter
 
 // What an app needs besides the components, so that it can stay with one import.
 const SHARED = `export { addIcons, iconNames, setTexts } from '@stuff-by-toby/neo-elements';
-export type { NeoAlert, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';`;
+export type { NeoAlert, NeoCommand, NeoDatePreset, NeoFilter, NeoLightColor, NeoLogEntry, NeoMenuEntry, NeoNavItem, NeoOption, NeoPlace, NeoPoint, NeoRemoteKey, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoTexts, NeoThermostatMode, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';`;
 
 function write(target, files) {
   const dir = new URL(`${target}/src/`, root);

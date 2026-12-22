@@ -1,4 +1,4 @@
-import type { NeoBedPosition, NeoBedSide, NeoCookZone, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoToastOptions, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
+import type { NeoBedPosition, NeoBedSide, NeoCommand, NeoCookZone, NeoMenuEntry, NeoNavItem, NeoDetector, NeoAlert, NeoFilter, NeoLightColor, NeoLogEntry, NeoOption, NeoPlace, NeoPoint, NeoRoom, NeoSeries, NeoShare, NeoSpan, NeoToastOptions, NeoTreeNode, NeoUptimeState, NeoZone } from '@stuff-by-toby/neo-elements';
 
 export const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -137,4 +137,100 @@ export const contextItems = [
   { value: 'rename', icon: 'menu', label: 'Rename', danger: false },
   { value: 'boost', icon: 'bolt', label: 'Boost', danger: false },
   { value: 'remove', icon: 'close', label: 'Remove', danger: true },
+];
+
+export const places: NeoNavItem[] = [
+  { value: 'overview', label: 'Overview', icon: 'home' },
+  { value: 'rooms', label: 'Rooms', icon: 'grid' },
+  { value: 'energy', label: 'Energy', icon: 'bolt' },
+  { value: 'security', label: 'Security', icon: 'shield', badge: 2 },
+  { value: 'automations', label: 'Automations', icon: 'clock' },
+];
+export const phonePlaces: NeoNavItem[] = [
+  { value: 'home', label: 'Home', icon: 'home' },
+  { value: 'rooms', label: 'Rooms', icon: 'grid' },
+  { value: 'energy', label: 'Energy', icon: 'bolt' },
+  { value: 'alerts', label: 'Alerts', icon: 'bell', badge: 3 },
+  { value: 'settings', label: 'Settings', icon: 'user' },
+];
+export const sidePlaces: NeoNavItem[] = [
+  { value: 'overview', label: 'Overview', icon: 'home' },
+  { value: 'rooms', label: 'Rooms', icon: 'grid', children: [
+    { value: 'living', label: 'Living room' },
+    { value: 'kitchen', label: 'Kitchen' },
+    { value: 'bedroom', label: 'Bedroom' },
+  ] },
+  { value: 'energy', label: 'Energy', icon: 'bolt' },
+  { value: 'devices', label: 'Devices', icon: 'lamp', children: [
+    { value: 'lights', label: 'Lights' },
+    { value: 'heating', label: 'Heating' },
+    { value: 'sensors', label: 'Sensors' },
+  ] },
+  { value: 'alerts', label: 'Alerts', icon: 'bell', badge: 3 },
+  { value: 'settings', label: 'Settings', icon: 'user', disabled: true },
+];
+export const crumbs: NeoNavItem[] = [
+  { value: 'home', label: 'Home', icon: 'home' },
+  { value: 'ground', label: 'Ground floor' },
+  { value: 'kitchen', label: 'Kitchen' },
+  { value: 'lights', label: 'Lights' },
+  { value: 'ceiling', label: 'Ceiling lamp' },
+];
+export const setupSteps: NeoOption[] = [
+  { value: 'find', label: 'Find', note: 'Search nearby' },
+  { value: 'connect', label: 'Connect', note: 'Join the network' },
+  { value: 'name', label: 'Name', note: 'Call it something' },
+  { value: 'room', label: 'Room', note: 'Put it somewhere' },
+];
+export const menubarEntries: NeoMenuEntry[] = [
+  { label: 'Home', children: [
+    { value: 'scene-morning', label: 'Good morning', icon: 'sun' },
+    { value: 'scene-night', label: 'Good night', icon: 'moon' },
+    { label: 'More scenes', icon: 'grid', children: [
+      { value: 'scene-movie', label: 'Movie night' },
+      { value: 'scene-away', label: 'Leaving home' },
+      { value: 'scene-guests', label: 'Guests' },
+    ] },
+    { value: 'settings', label: 'Home settings', icon: 'user', divided: true },
+  ] },
+  { label: 'Devices', children: [
+    { value: 'add', label: 'Add a device', icon: 'plus', shortcut: 'Ctrl+N' },
+    { label: 'Move to room', icon: 'move', children: [
+      { value: 'living', label: 'Living room' },
+      { value: 'kitchen', label: 'Kitchen' },
+      { label: 'Upstairs', children: [{ value: 'bedroom', label: 'Bedroom' }, { value: 'study', label: 'Study' }] },
+    ] },
+    { value: 'update', label: 'Update all', icon: 'upload', disabled: true },
+    { value: 'unpair', label: 'Unpair', icon: 'close', danger: true, divided: true },
+  ] },
+  { label: 'View', children: [
+    { value: 'grid', label: 'As tiles', icon: 'grid', shortcut: 'Ctrl+1' },
+    { value: 'list', label: 'As a list', icon: 'list', shortcut: 'Ctrl+2' },
+  ] },
+  { value: 'help', label: 'Help' },
+];
+export const addEntries: NeoMenuEntry[] = [
+  { label: 'Device', icon: 'lamp', children: [
+    { value: 'light', label: 'Light', icon: 'bulb' },
+    { value: 'plug', label: 'Plug', icon: 'outlet' },
+    { label: 'Sensor', icon: 'thermometer', children: [
+      { value: 'motion', label: 'Motion' },
+      { value: 'door', label: 'Door or window' },
+      { value: 'climate', label: 'Temperature' },
+    ] },
+  ] },
+  { value: 'room', label: 'Room', icon: 'home' },
+  { value: 'scene', label: 'Scene', icon: 'sun' },
+  { value: 'rule', label: 'Automation', icon: 'clock', divided: true },
+];
+export const commands: NeoCommand[] = [
+  { value: 'lights-off', label: 'Turn all lights off', group: 'Actions', icon: 'bulb', keywords: 'lamp dark', shortcut: 'Ctrl+L' },
+  { value: 'lock', label: 'Lock every door', group: 'Actions', icon: 'lock' },
+  { value: 'away', label: 'Set the alarm to Away', group: 'Actions', icon: 'shield' },
+  { value: 'scene-movie', label: 'Movie night', group: 'Scenes', icon: 'tv' },
+  { value: 'scene-night', label: 'Good night', group: 'Scenes', icon: 'moon' },
+  { value: 'kitchen', label: 'Kitchen', group: 'Rooms', icon: 'grid' },
+  { value: 'living', label: 'Living room', group: 'Rooms', icon: 'grid' },
+  { value: 'energy', label: 'Energy this week', group: 'Go to', icon: 'bolt' },
+  { value: 'restart', label: 'Restart the hub', group: 'Actions', icon: 'power', disabled: true },
 ];

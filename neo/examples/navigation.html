@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo navigation</title>
+</head>
+<body>
+  <main class="wide">
+    <header class="bar">
+      <h1>Navigation</h1>
+      <neo-switch id="dark">Dark theme</neo-switch>
+    </header>
+    <p><output id="last">Nothing changed yet</output></p>
+
+    <h2>Nav bar</h2>
+    <neo-nav-bar id="nav-bar" label="Main" value="overview">
+      <b slot="brand">Home</b>
+      <neo-button slot="actions" icon-only aria-label="Notifications"><neo-icon name="bell"></neo-icon></neo-button>
+    </neo-nav-bar>
+
+    <h2>Menubar</h2>
+    <neo-menubar id="menubar" label="Home app">
+      <neo-button slot="end" id="open-palette">Search <kbd style="font: inherit">Ctrl K</kbd></neo-button>
+    </neo-menubar>
+    <neo-command-palette id="palette" hotkey="k" placeholder="Search commands and rooms"></neo-command-palette>
+
+    <div class="columns nav-columns">
+      <div>
+        <h2>Sidebar</h2>
+        <neo-sidebar id="sidebar" label="Places" value="kitchen" collapsible style="height: 600px">
+          <b slot="header" style="padding: 4px 16px 10px; font-size: 18px">Home</b>
+        </neo-sidebar>
+      </div>
+      <div>
+        <h2>Breadcrumb</h2>
+        <neo-breadcrumb id="breadcrumb"></neo-breadcrumb>
+
+        <h2>Steps</h2>
+        <neo-steps id="steps" label="Adding a device" value="name" linear></neo-steps>
+        <div class="row" style="margin-top: 20px">
+          <neo-button id="step-back">Back</neo-button>
+          <neo-button id="step-next" variant="primary">Next</neo-button>
+        </div>
+
+        <h2>Pagination</h2>
+        <neo-pagination id="pagination" label="Event log pages" total="240" size="10"></neo-pagination>
+
+        <h2>Tiered menu</h2>
+        <neo-tiered-menu id="tiered">
+          <neo-button slot="trigger"><neo-icon name="plus"></neo-icon>Add</neo-button>
+        </neo-tiered-menu>
+
+        <h2>Bottom bar</h2>
+        <neo-bottom-bar id="bottom-bar" label="Phone" value="home"></neo-bottom-bar>
+      </div>
+    </div>
+    <div style="height: 900px"></div>
+    <neo-scroll-top></neo-scroll-top>
+  </main>
+  <script type="module" src="./navigation.ts"></script>
+</body>
+</html>

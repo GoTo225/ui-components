@@ -62,6 +62,40 @@ export function place(panel: HTMLElement, button: Element, align: 'start' | 'end
   return true;
 }
 
+/**
+ * Puts an open submenu beside the entry it belongs to, after it if there is room, else before it.
+ * Where neither side has room, as on a phone, it lies over the panel it came from instead: then it returns false.
+ */
+export function placeBeside(panel: HTMLElement, entry: Element, parent: Element): boolean {
+  const row = entry.getBoundingClientRect();
+  const from = parent.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  const height = window.innerHeight;
+  panel.style.minWidth = '';
+  panel.style.minHeight = '';
+  panel.style.maxHeight = `${height - 2 * MARGIN}px`;
+  const rtl = getComputedStyle(panel).direction === 'rtl';
+  const after = (rtl ? from.left : width - from.right) - MARGIN >= panel.offsetWidth - 4;
+  const before = (rtl ? width - from.right : from.left) - MARGIN >= panel.offsetWidth - 4;
+  const beside = after || before;
+  const toRight = after !== rtl;
+  let left: number;
+  if (!beside) {
+    // It covers the menu it came from entirely, so no part of that one shows below it.
+    panel.style.minWidth = `${from.width}px`;
+    panel.style.minHeight = `${Math.min(from.height, height - 2 * MARGIN)}px`;
+    left = from.left;
+  } else {
+    left = toRight ? from.right - 4 : from.left + 4 - panel.offsetWidth;
+  }
+  const top = beside ? row.top - 10 : from.top;
+  panel.style.left = `${Math.max(MARGIN, Math.min(left, width - panel.offsetWidth - MARGIN))}px`;
+  panel.style.top = `${Math.max(MARGIN, Math.min(top, height - panel.offsetHeight - MARGIN))}px`;
+  panel.style.transformOrigin = beside ? `${toRight ? '0' : '100%'} 20px` : '50% 0';
+  panel.style.setProperty('--from', '0px');
+  return beside;
+}
+
 /** Opens and closes the .panel of a component, and keeps it at its anchor. */
 export class Popup implements ReactiveController {
   open = false;

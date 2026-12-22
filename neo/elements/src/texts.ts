@@ -258,6 +258,19 @@ export const texts = {
   confirm: 'Confirm',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
+  breadcrumb: 'Breadcrumb',
+  moreLevels: 'More levels',
+  steps: 'Steps',
+  stepOf: 'Step {value} of {max}',
+  pages: 'Pages',
+  pageOf: 'Page {value} of {max}',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  expandSidebar: 'Widen the sidebar',
+  collapseSidebar: 'Narrow the sidebar',
+  commands: 'Commands',
+  searchCommands: 'Search commands',
+  nothingFound: 'Nothing found',
 };
 
 export type NeoTexts = typeof texts;

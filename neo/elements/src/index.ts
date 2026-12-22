@@ -114,5 +114,19 @@ export { NeoToast, type NeoToastKind, type NeoToastOptions, type NeoToastDetail 
 export { NeoContextMenu } from './context-menu.js';
 export type { NeoChangeDetail } from './device.js';
 
+// Navigation
+export { NeoNavBar } from './nav-bar.js';
+export { NeoSidebar } from './sidebar.js';
+export { NeoBottomBar } from './bottom-bar.js';
+export { NeoBreadcrumb } from './breadcrumb.js';
+export { NeoSteps } from './steps.js';
+export { NeoPagination } from './pagination.js';
+export { NeoMenubar } from './menubar.js';
+export { NeoTieredMenu } from './tiered-menu.js';
+export { NeoCommandPalette, type NeoCommand, type NeoCommandDetail } from './command-palette.js';
+export { NeoScrollTop } from './scroll-top.js';
+export type { NeoNavItem, NeoNavigateDetail } from './nav.js';
+export type { NeoMenuEntry, NeoEntryDetail } from './tiers.js';
+
 // Language
 export { setTexts, texts, type NeoTexts } from './texts.js';
