@@ -9,3 +9,8 @@ playwright-report/
 custom-elements.json
 neo/react/src/
 neo/angular/src/
+
+# Local only
+.claude/
+site/
+packages/

@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 // For React and Angular that page is a story, so Storybook has to be built first: pnpm build. Run it with pnpm neo:test from the root.
 const story = '/iframe.html?id=overview--all-together&viewMode=story';
 const apps = {
-  web: { port: 4731, dir: 'examples/dist', page: '/' },
+  web: { port: 4731, dir: 'examples/dist', page: '/basics.html' },
   react: { port: 4732, dir: 'storybook-react/dist', page: story },
   angular: { port: 4733, dir: 'storybook-angular/dist', page: story },
 };

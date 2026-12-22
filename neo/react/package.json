@@ -1,6 +1,6 @@
 {
   "name": "@stuff-by-toby/neo-react",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.1",
   "private": true,
   "description": "React 18 and 19 components for the neo design system, generated from @stuff-by-toby/neo-elements",
   "type": "module",

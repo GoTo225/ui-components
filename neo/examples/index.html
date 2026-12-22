@@ -3,41 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>neo without a framework</title>
+  <meta name="description" content="neo: a neomorphism component library. Web components, with React and Angular versions from the same core.">
+  <title>neo: neomorphism components</title>
+  <style>
+    .hero { display: flex; flex-direction: column; gap: 18px; max-width: 760px; }
+    .hero h1 { margin: 0; font-size: clamp(44px, 8vw, 84px); line-height: 1; letter-spacing: -.045em; }
+    .hero p { margin: 0; color: var(--neo-muted); font-size: 19px; line-height: 1.55; }
+    .version { display: inline-block; padding: 4px 12px; border-radius: 12px; box-shadow: var(--neo-sunk-1); font: 600 14px/1.4 ui-monospace, monospace; color: var(--neo-ink); }
+    .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+    .links a {
+      display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 20px 22px; box-sizing: border-box;
+      border-radius: 26px; box-shadow: var(--neo-raised-2); color: var(--neo-ink); text-decoration: none;
+      transition: box-shadow var(--neo-move) var(--neo-ease), transform var(--neo-move) var(--neo-ease);
+    }
+    .links a:hover { box-shadow: var(--neo-raised-3); }
+    .links a:active { box-shadow: var(--neo-sunk-1); transform: scale(.985); }
+    .links a:focus-visible { outline: 3px solid var(--neo-accent); outline-offset: 3px; }
+    .links b { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+    .links b neo-icon { color: var(--neo-accent); }
+    .links span { color: var(--neo-muted); font-size: 15px; line-height: 1.45; }
+    .links .main a { background: var(--neo-accent); color: var(--neo-on-accent); }
+    .links .main b neo-icon, .links .main span { color: inherit; }
+    .try { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 28px; align-items: start; }
+    .try > div { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    footer { margin-top: 56px; color: var(--neo-muted); font-size: 15px; }
+    @media (forced-colors: active) { .links a { border: 1px solid CanvasText; } }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>No framework</h1>
-    <section>
-      <h2>Switch</h2>
+  <main class="wide">
+    <header class="bar">
+      <span class="version" id="version">dev</span>
       <neo-switch id="dark">Dark theme</neo-switch>
-      <neo-switch id="night" checked>Night mode</neo-switch>
-      <neo-switch disabled>Not available</neo-switch>
-      <output id="night-out">on</output>
-    </section>
-    <section>
-      <h2>Menu</h2>
-      <neo-menu id="menu">
-        <neo-button slot="trigger">Device options</neo-button>
-        <neo-menu-item value="rename"><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Rename</neo-menu-item>
-        <neo-menu-item value="move"><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Move to room</neo-menu-item>
-        <neo-menu-item value="update" disabled><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Update</neo-menu-item>
-        <hr>
-        <neo-menu-item value="unpair" danger><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Unpair</neo-menu-item>
-      </neo-menu>
-      <output id="menu-out">nothing chosen</output>
-    </section>
-    <form id="form">
-      <h2>Form</h2>
-      <neo-switch id="away" name="away">Away</neo-switch>
-      <neo-switch id="terms" name="terms" value="yes" required>Accept the terms</neo-switch>
-      <div class="row">
-        <neo-button type="submit" variant="primary">Save</neo-button>
-        <neo-button type="reset">Reset</neo-button>
-        <output id="form-out">not sent</output>
+    </header>
+
+    <div class="hero">
+      <h1 id="title">neo</h1>
+      <p>A neomorphism component library for dashboards and the smart home. Every component is a web component, and the React and Angular versions come from the same core, so all three behave the same.</p>
+      <p>What sits on the page is moulded out of it. What floats above it, such as a menu or a dialog, is liquid glass. Everything works with touch, the keyboard and screen readers, in light and dark.</p>
+    </div>
+
+    <h2>Storybooks</h2>
+    <ul class="links">
+      <li class="main"><a href="./storybook/react/"><b><neo-icon name="grid"></neo-icon>React Storybook</b><span>Every component with its properties, events and slots, to try out in React.</span></a></li>
+      <li class="main"><a href="./storybook/angular/"><b><neo-icon name="grid"></neo-icon>Angular Storybook</b><span>The same for Angular, with two-way binding and forms.</span></a></li>
+    </ul>
+
+    <h2>Try a few</h2>
+    <div class="try">
+      <div>
+        <neo-thermostat label="Living room" target="21.5" current="20"></neo-thermostat>
       </div>
-    </form>
+      <div>
+        <neo-light label="Ceiling light" on brightness="70"></neo-light>
+        <neo-lock label="Front door" locked></neo-lock>
+      </div>
+      <div>
+        <neo-segmented label="Time span" value="Week" options='["Day","Week","Month"]'></neo-segmented>
+        <neo-card heading="Energy this week">
+          <neo-stat value="44.8" digits="1" unit="kWh" trend="down" change="3.1 kWh less than last week"></neo-stat>
+          <neo-sparkline label="Energy for each day" values="[6.2,5.5,7.2,6.9,5.9,7.6,5.5]"></neo-sparkline>
+        </neo-card>
+        <div class="scenes">
+          <neo-scene label="Film night" note="Lights at 10 %" icon="tv" active></neo-scene>
+          <neo-scene label="Good night" note="All off, locked" icon="moon"></neo-scene>
+        </div>
+      </div>
+    </div>
+
+    <h2>Example pages</h2>
+    <ul class="links">
+      <li><a href="./dashboard.html"><b><neo-icon name="grid"></neo-icon>Dashboard</b><span>Energy, temperatures and alerts: charts, heatmaps, key figures and a board of widgets.</span></a></li>
+      <li><a href="./home.html"><b><neo-icon name="home"></neo-icon>Smart home</b><span>Lights, climate, locks, cameras, kitchen, water and media, after the Google Home device types.</span></a></li>
+      <li><a href="./form.html"><b><neo-icon name="align-left"></neo-icon>Forms</b><span>Fields, passwords, masks, numbers and checks, with messages for what is missing.</span></a></li>
+      <li><a href="./pickers.html"><b><neo-icon name="calendar"></neo-icon>Pickers</b><span>Dates, ranges, times, colours and ratings.</span></a></li>
+      <li><a href="./choices.html"><b><neo-icon name="check"></neo-icon>Choices</b><span>Selects, comboboxes, tags, trees of choices, button groups and file drops.</span></a></li>
+      <li><a href="./layout.html"><b><neo-icon name="list"></neo-icon>Layout</b><span>Panels, accordions, tabs, splitters, carousels and scroll areas.</span></a></li>
+      <li><a href="./overlays.html"><b><neo-icon name="more"></neo-icon>Overlays</b><span>Dialogs, drawers, sheets, popovers, tooltips and toasts, all on glass.</span></a></li>
+      <li><a href="./navigation.html"><b><neo-icon name="menu"></neo-icon>Navigation</b><span>Bars, sidebars, menus with submenus, breadcrumbs, steps, pages and a command palette.</span></a></li>
+      <li><a href="./data.html"><b><neo-icon name="list"></neo-icon>Data display</b><span>Tables, trees, lists, timelines, order lists and pick lists.</span></a></li>
+      <li><a href="./basics.html"><b><neo-icon name="power"></neo-icon>Basics</b><span>Switches, a menu and a form, the page the tests start from.</span></a></li>
+    </ul>
+
+    <footer>Built from <span id="built">a local copy</span>. Made with Lit; the React and Angular wrappers are generated.</footer>
   </main>
-  <script type="module" src="./main.ts"></script>
+  <script type="module" src="./showcase.ts"></script>
 </body>
 </html>

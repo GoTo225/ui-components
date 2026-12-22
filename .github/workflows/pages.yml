@@ -1,0 +1,111 @@
+# Each pushed version tag, such as v0.1.0 or v0.1.0-alpha.1, builds the showcase with both Storybooks,
+# puts it on GitHub Pages and makes a GitHub release with the four packages attached.
+# A tag with a hyphen (v0.1.0-alpha.1) makes a prerelease. It can also be run by hand, without a release.
+name: Release and pages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer tag waits for the one before it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Put the version from the tag into the packages
+        if: github.ref_type == 'tag'
+        run: |
+          for package in tokens elements react angular; do
+            npm pkg set version="${VERSION#v}" --prefix "neo/$package"
+          done
+
+      - name: Build the libraries, the example pages and both Storybooks
+        run: pnpm build
+        env:
+          VITE_NEO_VERSION: ${{ env.VERSION }}
+
+      - name: Test in Chromium
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test -c neo/playwright.config.ts --project=web-chromium --project=react-chromium --project=angular-chromium --workers=2
+
+      - name: Put the site together
+        run: |
+          mkdir -p site/storybook
+          cp -r neo/examples/dist/. site/
+          cp -r neo/storybook-react/dist site/storybook/react
+          cp -r neo/storybook-angular/dist site/storybook/angular
+          # Source maps are not needed to look at it, and they would carry the paths of the build machine.
+          find site -name '*.map' -delete
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Pack the packages
+        if: github.ref_type == 'tag'
+        run: |
+          mkdir packages
+          for package in tokens elements react; do
+            (cd "neo/$package" && pnpm pack --pack-destination ../../packages)
+          done
+          # ng-packagr keeps the workspace protocol; a package outside the workspace needs the version.
+          sed -i "s/\"workspace:\^\"/\"^${VERSION#v}\"/" neo/angular/dist/package.json
+          (cd neo/angular/dist && npm pack --pack-destination ../../../packages)
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag'
+        with:
+          name: packages
+          path: packages/*.tgz
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          site="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          prerelease=$([[ "$TAG" == *-* ]] && echo --prerelease || true)
+          gh release create "$TAG" packages/*.tgz --repo "$GITHUB_REPOSITORY" --title "$TAG" $prerelease \
+            --notes "Showcase and both Storybooks: $site" --generate-notes

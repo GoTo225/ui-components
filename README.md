@@ -18,6 +18,26 @@ pnpm test            # every test suite; run "pnpm build" first and "pnpm exec p
 
 Commands for one design system start with its name, such as `pnpm neo:storybook`. They are listed in its README.
 
+## Release
+
+Showcase and Storybooks: https://goto225.github.io/ui-components/
+
+Push a version tag to release:
+
+```sh
+git tag v0.1.0-alpha.2
+git push origin v0.1.0-alpha.2
+```
+
+The workflow in `.github/workflows/pages.yml` then:
+
+- puts the version from the tag into the packages;
+- builds everything and runs the Chromium tests;
+- puts the showcase and both Storybooks on GitHub Pages;
+- makes a GitHub release with the packages attached.
+
+A tag with a hyphen, such as `-alpha.2`, makes a prerelease. Running the workflow by hand updates the pages without making a release.
+
 ## Add a design system
 
 1. Give it a short name and a folder of that name, such as `news/`.

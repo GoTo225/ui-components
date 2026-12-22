@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>neo basics</title>
+</head>
+<body>
+  <main>
+    <h1>Basics</h1>
+    <section>
+      <h2>Switch</h2>
+      <neo-switch id="dark">Dark theme</neo-switch>
+      <neo-switch id="night" checked>Night mode</neo-switch>
+      <neo-switch disabled>Not available</neo-switch>
+      <output id="night-out">on</output>
+    </section>
+    <section>
+      <h2>Menu</h2>
+      <neo-menu id="menu">
+        <neo-button slot="trigger">Device options</neo-button>
+        <neo-menu-item value="rename"><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Rename</neo-menu-item>
+        <neo-menu-item value="move"><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Move to room</neo-menu-item>
+        <neo-menu-item value="update" disabled><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Update</neo-menu-item>
+        <hr>
+        <neo-menu-item value="unpair" danger><svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Unpair</neo-menu-item>
+      </neo-menu>
+      <output id="menu-out">nothing chosen</output>
+    </section>
+    <form id="form">
+      <h2>Form</h2>
+      <neo-switch id="away" name="away">Away</neo-switch>
+      <neo-switch id="terms" name="terms" value="yes" required>Accept the terms</neo-switch>
+      <div class="row">
+        <neo-button type="submit" variant="primary">Save</neo-button>
+        <neo-button type="reset">Reset</neo-button>
+        <output id="form-out">not sent</output>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

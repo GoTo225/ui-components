@@ -1,6 +1,6 @@
 {
   "name": "@stuff-by-toby/neo-tokens",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.1",
   "private": true,
   "description": "Design tokens of the neo design system: colour, depth, corners and motion as CSS variables, for light and dark",
   "type": "module",

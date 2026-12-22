@@ -1,6 +1,6 @@
 {
   "name": "@stuff-by-toby/neo-angular",
-  "version": "0.0.0",
+  "version": "0.1.0-alpha.1",
   "private": true,
   "description": "Angular 20+ components for the neo design system, with forms support, generated from @stuff-by-toby/neo-elements",
   "type": "module",

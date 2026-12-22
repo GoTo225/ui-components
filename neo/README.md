@@ -22,7 +22,7 @@ Not published, only for working on neo:
 | `storybook-react` | `@stuff-by-toby/neo-storybook-react` | All components to try out in React, with their properties, events and slots. It also lists the Angular stories |
 | `storybook-angular` | `@stuff-by-toby/neo-storybook-angular` | The same for Angular |
 | `storybook-shared` | `@stuff-by-toby/neo-storybook-shared` | Example data, page styles and the property descriptions both Storybooks use |
-| `examples` | `@stuff-by-toby/neo-examples` | The components without any framework: a test page, `dashboard.html`, `home.html`, `form.html`, `pickers.html` and `choices.html` |
+| `examples` | `@stuff-by-toby/neo-examples` | The components without any framework. `index.html` is the showcase that goes on GitHub Pages, `basics.html` the page the tests start from, and there is a page for each group: `dashboard.html`, `home.html`, `form.html`, `pickers.html`, `choices.html`, `layout.html`, `overlays.html`, `navigation.html` and `data.html` |
 | `tests` | | One Playwright suite, run against the example pages and both Storybooks in Chromium, Firefox and WebKit |
 | `scripts` | | `generate.mjs`, which writes the React and Angular wrappers |
 
